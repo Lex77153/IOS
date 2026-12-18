@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Доступ в интернет: список стажировок загружается по REST API.
+         Без этой строки release-сборка не может выходить в сеть. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="New EXP"
         android:name="${applicationName}"
