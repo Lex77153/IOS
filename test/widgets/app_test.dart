@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:ios/app.dart';
 import 'package:ios/providers/favorites_provider.dart';
 import 'package:ios/providers/internship_provider.dart';
+import 'package:ios/providers/profile_provider.dart';
 import 'package:ios/providers/theme_provider.dart';
 import 'package:ios/screens/home_screen.dart';
 import 'package:ios/widgets/internship_card.dart';
@@ -70,6 +71,7 @@ Future<void> pumpApp(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider(storage)),
         ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
+        ChangeNotifierProvider(create: (_) => ProfileProvider(storage)),
         ChangeNotifierProvider(
             create: (_) => InternshipProvider(ApiService(client: client))..load()),
       ],

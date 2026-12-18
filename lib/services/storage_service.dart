@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/internship.dart';
+import '../models/student_profile.dart';
 
-// Обёртка над SharedPreferences: хранит тему и избранное на устройстве.
+// Обёртка над SharedPreferences: хранит тему, избранное и профиль на устройстве.
 class StorageService {
   static const String darkModeKey = 'dark_mode';
   static const String favoritesKey = 'favorites';
+  static const String profileKey = 'profile';
 
   final SharedPreferences _prefs;
 
@@ -42,5 +44,20 @@ class StorageService {
   Future<void> saveFavorites(List<Internship> items) async {
     final text = jsonEncode(items.map((e) => e.toJson()).toList());
     await _prefs.setString(favoritesKey, text);
+  }
+
+  StudentProfile loadProfile() {
+    try {
+      final text = _prefs.getString(profileKey);
+      if (text == null) return const StudentProfile.empty();
+      return StudentProfile.fromJson(jsonDecode(text) as Map<String, dynamic>);
+    } catch (_) {
+      // Повреждённый профиль не должен ронять приложение.
+      return const StudentProfile.empty();
+    }
+  }
+
+  Future<void> saveProfile(StudentProfile profile) async {
+    await _prefs.setString(profileKey, jsonEncode(profile.toJson()));
   }
 }

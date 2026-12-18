@@ -27,6 +27,9 @@ class InternshipProvider extends ChangeNotifier {
 
   String? get selectedField => _field;
 
+  // Все загруженные стажировки (без фильтров) - нужны для подбора по навыкам.
+  List<Internship> get allInternships => List.unmodifiable(_all);
+
   Future<void> load() async {
     status = LoadStatus.loading;
     errorMessage = null;
