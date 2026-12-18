@@ -23,6 +23,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Белый логотип на экране входа.
+  assets:
+    - assets/icon/logo_white.png
+
   fonts:
     # Unbounded - для крупных заголовков (статичные файлы).
     - family: Unbounded

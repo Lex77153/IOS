@@ -5,10 +5,12 @@ import '../services/storage_service.dart';
 
 class FavoritesProvider extends ChangeNotifier {
   final StorageService _storage;
+  final String _userId; // логин аккаунта: у каждого своё избранное
   List<Internship> _items;
 
-  // Избранное восстанавливается при запуске приложения.
-  FavoritesProvider(this._storage) : _items = _storage.loadFavorites();
+  // Избранное этого аккаунта восстанавливается с диска.
+  FavoritesProvider(this._storage, this._userId)
+    : _items = _storage.loadFavorites(_userId);
 
   List<Internship> get items => List.unmodifiable(_items);
 
@@ -24,7 +26,7 @@ class FavoritesProvider extends ChangeNotifier {
     } else {
       _items = [..._items, item];
     }
-    _storage.saveFavorites(_items);
+    _storage.saveFavorites(_userId, _items);
     notifyListeners();
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/student_profile.dart';
+import '../providers/auth_provider.dart';
 import '../providers/internship_provider.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_theme.dart';
@@ -128,9 +129,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Красная шапка: аватар с инициалами, имя, университет и курс.
+  // Красная шапка: аватар аккаунта, имя, университет, курс и кнопка выхода.
   Widget _buildHeader(BuildContext context) {
     final profile = context.watch<ProfileProvider>().profile;
+    final account = context.watch<AuthProvider>().account;
     final textTheme = Theme.of(context).textTheme;
     // Показываем только заполненные части: "SDU · 3 курс".
     final subtitle = [
@@ -140,18 +142,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 28),
       decoration: AppTheme.headerDecoration,
       child: Column(
         children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              key: const Key('logout_button'),
+              tooltip: 'Выйти из аккаунта',
+              color: Colors.white,
+              // read в обработчике: только вызываем действие.
+              onPressed: () => context.read<AuthProvider>().logout(),
+              icon: const Icon(Icons.logout),
+            ),
+          ),
+          // У каждого аккаунта своя иконка и цвет аватара.
           CircleAvatar(
             radius: 44,
             backgroundColor: Colors.white,
-            child: Text(
-              profile.initials,
-              style: textTheme.headlineSmall?.copyWith(color: AppColors.red),
+            child: Icon(
+              account?.icon ?? Icons.person,
+              size: 44,
+              color: account?.color ?? AppColors.red,
             ),
           ),
+          if (account != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              '@${account.id}',
+              style: AppTheme.manrope(700, color: Colors.white70),
+            ),
+          ],
           const SizedBox(height: 16),
           Text(
             profile.isEmpty ? 'Ваш профиль' : profile.name,

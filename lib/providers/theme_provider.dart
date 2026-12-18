@@ -4,10 +4,12 @@ import '../services/storage_service.dart';
 
 class ThemeProvider extends ChangeNotifier {
   final StorageService _storage;
+  final String _userId; // логин аккаунта: у каждого своя тема
   bool _isDark;
 
-  // Начальное значение читаем из памяти устройства.
-  ThemeProvider(this._storage) : _isDark = _storage.loadDarkMode();
+  // Тема с диска; если её ещё не меняли — тема аккаунта по умолчанию.
+  ThemeProvider(this._storage, this._userId, {bool defaultDark = false})
+    : _isDark = _storage.loadDarkMode(_userId) ?? defaultDark;
 
   bool get isDark => _isDark;
 
@@ -15,7 +17,7 @@ class ThemeProvider extends ChangeNotifier {
 
   void toggleTheme() {
     _isDark = !_isDark;
-    _storage.saveDarkMode(_isDark);
+    _storage.saveDarkMode(_userId, _isDark);
     notifyListeners();
   }
 }

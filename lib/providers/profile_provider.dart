@@ -7,9 +7,15 @@ import '../services/storage_service.dart';
 // Профиль студента: данные читаем с диска при создании и сохраняем при каждом изменении.
 class ProfileProvider extends ChangeNotifier {
   final StorageService _storage;
+  final String _userId; // логин аккаунта: у каждого свой профиль
   StudentProfile _profile;
 
-  ProfileProvider(this._storage) : _profile = _storage.loadProfile();
+  // Профиль с диска; если его ещё не сохраняли — профиль аккаунта по умолчанию.
+  ProfileProvider(
+    this._storage,
+    this._userId, {
+    StudentProfile initial = const StudentProfile.empty(),
+  }) : _profile = _storage.loadProfile(_userId) ?? initial;
 
   StudentProfile get profile => _profile;
 
@@ -61,7 +67,7 @@ class ProfileProvider extends ChangeNotifier {
   }
 
   void _saveAndNotify() {
-    _storage.saveProfile(_profile);
+    _storage.saveProfile(_userId, _profile);
     notifyListeners();
   }
 }
