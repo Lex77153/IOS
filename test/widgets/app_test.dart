@@ -9,6 +9,7 @@ import 'package:ios/providers/favorites_provider.dart';
 import 'package:ios/providers/internship_provider.dart';
 import 'package:ios/providers/theme_provider.dart';
 import 'package:ios/screens/home_screen.dart';
+import 'package:ios/widgets/internship_card.dart';
 import 'package:ios/services/api_service.dart';
 import 'package:ios/services/storage_service.dart';
 import 'package:provider/provider.dart';
@@ -48,7 +49,20 @@ http.Response okResponse() {
 
 MockClient okClient() => MockClient((request) async => okResponse());
 
-Future<void> pumpApp(WidgetTester tester, http.Client client) async {
+// Название внутри вертикальной карточки списка (в карусели такой же текст).
+Finder cardText(String text) =>
+    find.descendant(of: find.byType(InternshipCard), matching: find.text(text));
+
+// По умолчанию экран высокий, чтобы весь список построился без прокрутки.
+Future<void> pumpApp(
+  WidgetTester tester,
+  http.Client client, {
+  Size size = const Size(800, 2400),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   SharedPreferences.setMockInitialValues({});
   final storage = await StorageService.create();
   await tester.pumpWidget(
@@ -71,8 +85,8 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('Загружаем стажировки...'), findsNothing);
-    expect(find.text('Flutter-разработчик'), findsOneWidget);
-    expect(find.text('UX дизайнер'), findsOneWidget);
+    expect(cardText('Flutter-разработчик'), findsOneWidget);
+    expect(cardText('UX дизайнер'), findsOneWidget);
   });
 
   testWidgets('ошибка и повтор загрузки', (tester) async {
@@ -90,7 +104,7 @@ void main() {
     fail = false;
     await tester.tap(find.byKey(const Key('retry_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Flutter-разработчик'), findsOneWidget);
+    expect(cardText('Flutter-разработчик'), findsOneWidget);
     expect(find.byKey(const Key('retry_button')), findsNothing);
   });
 
@@ -104,12 +118,12 @@ void main() {
     expect(find.text('1'), findsOneWidget);
 
     // Открываем детали и убираем из избранного там.
-    await tester.tap(find.text('Flutter-разработчик'));
+    await tester.tap(cardText('Flutter-разработчик'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('details_favorite_button')));
     await tester.pumpAndSettle();
 
-    // Возвращаемся: значок на главном экране уже пустой.
+    // Возвращаемся: значок на панели навигации уже пустой.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('1'), findsNothing);
@@ -119,46 +133,44 @@ void main() {
     await pumpApp(tester, okClient());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('UX дизайнер'));
+    await tester.tap(cardText('UX дизайнер'));
     await tester.pumpAndSettle();
     expect(find.text('Описание стажировки 2'), findsOneWidget);
     expect(find.text('Откликнуться'), findsOneWidget);
 
-    // Кнопка может быть ниже видимой области: сначала прокручиваем к ней.
-    await tester.ensureVisible(find.byKey(const Key('apply_button')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('apply_button')));
     await tester.pumpAndSettle();
     expect(find.text('Заявка отправлена'), findsOneWidget);
     expect(find.text('Университет КБТУ свяжется с вами.'), findsOneWidget);
   });
 
-  testWidgets('экран избранного: пусто, затем карточка', (tester) async {
+  testWidgets('вкладка избранного: пусто, затем карточка', (tester) async {
     await pumpApp(tester, okClient());
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('favorites_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Пока пусто. Нажмите ♡ на стажировке.'), findsOneWidget);
+    expect(find.text('Пока пусто'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.text('Главная'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.favorite_border).first);
     await tester.pump();
 
     await tester.tap(find.byKey(const Key('favorites_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Пока пусто. Нажмите ♡ на стажировке.'), findsNothing);
-    expect(find.text('Flutter-разработчик'), findsOneWidget);
+    expect(find.text('Пока пусто'), findsNothing);
+    expect(cardText('Flutter-разработчик'), findsOneWidget);
   });
 
-  testWidgets('экран университетов показывает названия', (tester) async {
+  testWidgets('вкладка университетов показывает названия', (tester) async {
     await pumpApp(tester, okClient());
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('universities_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Университеты-партнёры'), findsOneWidget);
+    // Заголовок экрана и подпись кнопки навигации.
+    expect(find.text('Университеты'), findsNWidgets(2));
     expect(find.widgetWithText(ExpansionTile, 'SDU'), findsOneWidget);
     expect(find.widgetWithText(ExpansionTile, 'КБТУ'), findsOneWidget);
     expect(find.text('Стажировок: 2'), findsOneWidget);
@@ -184,36 +196,57 @@ void main() {
     // Поиск с задержкой (debounce) 400 мс.
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('UX дизайнер'), findsOneWidget);
-    expect(find.text('Flutter-разработчик'), findsNothing);
-    expect(find.text('Аналитик данных'), findsNothing);
+    expect(cardText('UX дизайнер'), findsOneWidget);
+    expect(cardText('Flutter-разработчик'), findsNothing);
+    expect(cardText('Аналитик данных'), findsNothing);
+  });
+
+  testWidgets('плитка категории фильтрует список', (tester) async {
+    await pumpApp(tester, okClient());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Дизайн'));
+    await tester.pumpAndSettle();
+    expect(cardText('UX дизайнер'), findsOneWidget);
+    expect(cardText('Flutter-разработчик'), findsNothing);
+
+    // Повторное нажатие снимает фильтр.
+    await tester.tap(find.text('Дизайн'));
+    await tester.pumpAndSettle();
+    expect(cardText('Flutter-разработчик'), findsOneWidget);
   });
 
   testWidgets('маленький экран 320x568 без overflow', (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await pumpApp(tester, okClient());
+    await pumpApp(tester, okClient(), size: const Size(320, 568));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Flutter-разработчик'));
+    // Остальные вкладки тоже не должны переполняться.
+    await tester.tap(find.byKey(const Key('universities_button')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('favorites_button')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Главная'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Flutter-разработчик').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Flutter-разработчик').first);
     await tester.pumpAndSettle();
     expect(find.text('Откликнуться'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('большой экран 1280x800 без overflow', (tester) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await pumpApp(tester, okClient());
+    await pumpApp(tester, okClient(), size: const Size(1280, 800));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Flutter-разработчик'));
+    await tester.ensureVisible(find.text('Flutter-разработчик').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Flutter-разработчик').first);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
