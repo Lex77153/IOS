@@ -4,9 +4,10 @@ import 'package:provider/provider.dart';
 import '../providers/favorites_provider.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
 import 'universities_screen.dart';
 
-// Главный экран с нижней навигацией: три вкладки.
+// Главный экран с нижней навигацией: четыре вкладки.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -31,6 +32,7 @@ class _MainScreenState extends State<MainScreen> {
           HomeScreen(),
           UniversitiesScreen(),
           FavoritesScreen(),
+          ProfileScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -61,6 +63,12 @@ class _MainScreenState extends State<MainScreen> {
               child: const Icon(Icons.favorite),
             ),
             label: 'Избранное',
+          ),
+          const NavigationDestination(
+            key: Key('profile_button'),
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Профиль',
           ),
         ],
       ),

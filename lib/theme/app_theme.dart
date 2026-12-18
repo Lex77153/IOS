@@ -17,6 +17,16 @@ class AppColors {
 
 // Светлая и тёмная темы собираются одним методом, отличаются только цвета.
 class AppTheme {
+  // Красный градиентный блок с закруглёнными нижними углами (шапка экранов).
+  static const headerDecoration = BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [AppColors.red, AppColors.redDark],
+    ),
+    borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+  );
+
   // Manrope — переменный шрифт: толщину задаём через ось 'wght'.
   static TextStyle manrope(double weight, {double? size, Color? color}) =>
       TextStyle(

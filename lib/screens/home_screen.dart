@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/internship_provider.dart';
+import '../providers/profile_provider.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_tile.dart';
@@ -88,17 +89,13 @@ class _HomeScreenState extends State<HomeScreen> {
   // Красный градиентный блок: уходит под строку состояния, снизу скруглён.
   Widget _buildHeader(BuildContext context, bool isDark) {
     final textTheme = Theme.of(context).textTheme;
+    // watch: приветствие обновится, как только в профиле появится имя.
+    final name = context.watch<ProfileProvider>().profile.name;
+    final greeting = name.isEmpty ? 'Привет, студент!' : 'Привет, ${name.split(' ').first}!';
     final topInset = MediaQuery.paddingOf(context).top;
     return Container(
       padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 24),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.red, AppColors.redDark],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
+      decoration: AppTheme.headerDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -110,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Привет, студент!',
+                      greeting,
                       style: AppTheme.manrope(600, color: Colors.white70),
                     ),
                     const SizedBox(height: 4),

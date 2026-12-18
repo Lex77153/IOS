@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/internship.dart';
 import '../providers/favorites_provider.dart';
+import '../providers/profile_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/field_avatar.dart';
 import '../widgets/field_style.dart';
@@ -215,11 +216,19 @@ class DetailsScreen extends StatelessWidget {
 
   // Демонстрационное окно: заявка никуда не отправляется.
   void _showApplyDialog(BuildContext context) {
+    // read в обработчике: берём профиль один раз, подписка не нужна.
+    final profile = context.read<ProfileProvider>().profile;
+    final hasProfile = !profile.isEmpty;
+
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Заявка отправлена'),
-        content: Text('Университет ${internship.university} свяжется с вами.'),
+        title: Text(hasProfile ? 'Заявка отправлена' : 'Заполните профиль'),
+        content: Text(
+          hasProfile
+              ? '${profile.name}, университет ${internship.university} свяжется с вами.'
+              : 'Чтобы откликнуться, добавьте имя во вкладке «Профиль».',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
