@@ -61,7 +61,7 @@ void main() {
     final provider = InternshipProvider(ApiService(client: client));
     await provider.load();
     expect(provider.status, LoadStatus.error);
-    expect(provider.errorMessage, 'Нет подключения к интернету');
+    expect(provider.error?.type, ApiError.noInternet);
   });
 
   test('setFormat фильтрует список', () async {

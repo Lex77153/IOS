@@ -31,11 +31,9 @@ void main() {
     expect(
       ApiService(client: client).fetchInternships(),
       throwsA(
-        isA<ApiException>().having(
-          (e) => e.message,
-          'message',
-          'Ошибка сервера: код 500',
-        ),
+        isA<ApiException>()
+            .having((e) => e.type, 'type', ApiError.server)
+            .having((e) => e.statusCode, 'statusCode', 500),
       ),
     );
   });
@@ -48,9 +46,9 @@ void main() {
       ApiService(client: client).fetchInternships(),
       throwsA(
         isA<ApiException>().having(
-          (e) => e.message,
-          'message',
-          'Нет подключения к интернету',
+          (e) => e.type,
+          'type',
+          ApiError.noInternet,
         ),
       ),
     );
@@ -63,11 +61,7 @@ void main() {
     expect(
       ApiService(client: client).fetchInternships(),
       throwsA(
-        isA<ApiException>().having(
-          (e) => e.message,
-          'message',
-          'Неверный формат данных',
-        ),
+        isA<ApiException>().having((e) => e.type, 'type', ApiError.badData),
       ),
     );
   });

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ios/app.dart';
 import 'package:ios/providers/auth_provider.dart';
+import 'package:ios/providers/language_provider.dart';
 import 'package:ios/providers/internship_provider.dart';
 import 'package:ios/providers/profile_provider.dart';
 import 'package:ios/providers/theme_provider.dart';
@@ -85,6 +86,7 @@ Future<void> pumpApp(
       providers: [
         Provider.value(value: storage),
         ChangeNotifierProvider(create: (_) => AuthProvider(storage)),
+        ChangeNotifierProvider(create: (_) => LanguageProvider(storage)),
         ChangeNotifierProvider(
           create: (_) => InternshipProvider(ApiService(client: client))..load(),
         ),
@@ -117,7 +119,8 @@ Future<void> visitProfile(WidgetTester tester) async {
   expect(tester.takeException(), isNull);
 
   await tester.enterText(find.byKey(const Key('skill_field')), 'Dart');
-  await tester.tap(find.byKey(const Key('add_skill_button')));
+  // «Готово» на клавиатуре добавляет навык (onSubmitted).
+  await tester.testTextInput.receiveAction(TextInputAction.done);
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
 
@@ -127,7 +130,7 @@ Future<void> visitProfile(WidgetTester tester) async {
   expect(find.byKey(const Key('save_profile_button')), findsOneWidget);
   expect(tester.takeException(), isNull);
 
-  await tester.pageBack();
+  await tester.tap(find.byType(BackButton));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Главная'));
   await tester.pumpAndSettle();
@@ -179,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Возвращаемся: значок на панели навигации уже пустой.
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('1'), findsNothing);
   });
@@ -496,6 +499,44 @@ void main() {
   testWidgets('экран входа без overflow на маленьком экране', (tester) async {
     await pumpApp(tester, okClient(), size: const Size(320, 568), prefs: {});
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('смена языка в профиле переводит интерфейс и сохраняется', (
+    tester,
+  ) async {
+    await pumpApp(tester, okClient(), size: const Size(400, 900));
+    await tester.pumpAndSettle();
+    expect(find.text('Главная'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('profile_button')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('lang_kk')));
+    await tester.tap(find.byKey(const Key('lang_kk')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // Нижнее меню уже на казахском.
+    expect(find.text('Басты'), findsOneWidget);
+    expect(find.text('Главная'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('lang_en')));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Выбор записан на диск.
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('language'), 'en');
+  });
+
+  testWidgets('язык можно сменить на экране входа', (tester) async {
+    await pumpApp(tester, okClient(), size: const Size(320, 568), prefs: {});
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lang_en')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text('Demo accounts'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

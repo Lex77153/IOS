@@ -54,6 +54,7 @@
 - Избранное: значок с количеством в нижнем меню обновляется сразу.
 - Университеты-партнёры и их стажировки.
 - Светлая и тёмная тема.
+- Три языка интерфейса: русский, казахский и английский. Переключатель «Рус / Қаз / Eng» — в профиле и на экране входа, выбор сохраняется после перезапуска. Данные стажировок (названия, описания, города) приходят с сервера и не переводятся.
 - Тема, избранное и профиль у каждого аккаунта свои, сохраняются на устройстве и восстанавливаются после перезапуска.
 
 ## Структура проекта
@@ -62,6 +63,8 @@
 lib/
 ├── main.dart              # точка входа: загрузка данных с диска до runApp()
 ├── app.dart               # экран входа или приложение вошедшего аккаунта
+├── l10n/
+│   └── app_strings.dart   # тексты интерфейса на русском, казахском, английском
 ├── theme/
 │   └── app_theme.dart     # цвета и стили (красный и белый)
 ├── models/
@@ -75,6 +78,7 @@ lib/
 ├── providers/
 │   ├── auth_provider.dart       # кто вошёл, вход и выход
 │   ├── internship_provider.dart # список, статус загрузки, поиск, фильтр
+│   ├── language_provider.dart   # язык интерфейса
 │   ├── favorites_provider.dart  # избранное
 │   ├── profile_provider.dart    # профиль и навыки
 │   └── theme_provider.dart      # тема
@@ -94,6 +98,7 @@ lib/
     ├── section_header.dart
     ├── field_avatar.dart       # иконка сферы (Hero)
     ├── field_style.dart        # иконка сферы и общий красный градиент
+    ├── language_selector.dart  # переключатель Рус / Қаз / Eng
     ├── loading_view.dart
     └── error_view.dart
 assets/
@@ -110,10 +115,11 @@ test/                      # unit- и widget-тесты
 
 - **Состояние:** Provider (`ChangeNotifier`). В `main.dart` создаются общие провайдеры: `AuthProvider` (кто вошёл) и `InternshipProvider` (список стажировок).
 - **Аккаунты:** после входа `app.dart` создаёт для аккаунта свои `ThemeProvider`, `FavoritesProvider` и `ProfileProvider` (`MultiProvider` с `key` = логин). Когда входит другой аккаунт, ключ меняется, провайдеры создаются заново и читают с диска данные уже этого аккаунта.
+- **Языки:** `LanguageProvider` общий для всего приложения (язык нужен уже на экране входа). Все тексты лежат в `l10n/app_strings.dart`: каждая строка записана сразу в трёх вариантах. Экраны берут их через `context.watch<LanguageProvider>().strings`, поэтому при смене языка всё перестраивается сразу. `flutter_localizations` переводит системные подписи Flutter (например, кнопку «Назад»).
 - **`context.watch`** — в методе `build`, чтобы виджет перестраивался при изменениях.
 - **`context.read`** — в обработчиках нажатий, где нужно только вызвать действие.
-- **Сеть:** `ApiService` делает GET-запрос к `api/internships.json` на GitHub и превращает ошибки (`SocketException`, `TimeoutException`, неверный JSON, код ответа не 200) в понятные сообщения.
-- **Хранение:** `StorageService` сохраняет тему (`bool`), избранное и профиль (`jsonEncode`) в SharedPreferences. У каждого аккаунта свой внутренний ключ (`daniel`, `almazbek`), поэтому данные лежат отдельно: `favorites_daniel`, `favorites_almazbek` и т. д. В `current_user` хранится ключ вошедшего аккаунта. Войти можно только по почте.
+- **Сеть:** `ApiService` делает GET-запрос к `api/internships.json` на GitHub и превращает ошибки (`SocketException`, `TimeoutException`, неверный JSON, код ответа не 200) в тип ошибки (`ApiError`). Текст ошибки экран показывает на выбранном языке.
+- **Хранение:** `StorageService` сохраняет язык (`language`, общий), тему (`bool`), избранное и профиль (`jsonEncode`) в SharedPreferences. У каждого аккаунта свой внутренний ключ (`daniel`, `almazbek`), поэтому данные лежат отдельно: `favorites_daniel`, `favorites_almazbek` и т. д. В `current_user` хранится ключ вошедшего аккаунта. Войти можно только по почте.
 
 ## Зависимости
 
@@ -121,6 +127,7 @@ test/                      # unit- и widget-тесты
 |---|---|
 | [provider](https://pub.dev/packages/provider) | глобальное состояние |
 | [http](https://pub.dev/packages/http) | запросы к REST API |
+| flutter_localizations (из Flutter SDK) | системные подписи Flutter на русском, казахском, английском |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) | сохранение темы и избранного на диск |
 | flutter_test, flutter_lints | тесты и проверка стиля кода |
 | [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons) | иконка приложения для Android и iOS |

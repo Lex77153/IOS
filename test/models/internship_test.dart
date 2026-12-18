@@ -38,23 +38,4 @@ void main() {
     expect(copy.skills, item.skills);
     expect(copy.deadline, item.deadline);
   });
-
-  test('formatLabel возвращает русское название', () {
-    expect(
-      Internship.fromJson(sampleJson(format: 'online')).formatLabel,
-      'Онлайн',
-    );
-    expect(
-      Internship.fromJson(sampleJson(format: 'offline')).formatLabel,
-      'Офлайн',
-    );
-    expect(
-      Internship.fromJson(sampleJson(format: 'hybrid')).formatLabel,
-      'Гибрид',
-    );
-    expect(
-      Internship.fromJson(sampleJson(format: 'other')).formatLabel,
-      'other',
-    );
-  });
 }

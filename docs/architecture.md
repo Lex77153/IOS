@@ -9,6 +9,7 @@ lib/
 ├── main.dart                 # запуск: читаем диск, потом runApp()
 ├── app.dart                  # экран входа или приложение вошедшего аккаунта
 ├── theme/app_theme.dart      # цвета, шрифты, стили
+├── l10n/app_strings.dart     # тексты на русском, казахском, английском
 ├── models/                   # ДАННЫЕ: как выглядит объект
 │   ├── internship.dart       #   стажировка, fromJson / toJson
 │   ├── student_profile.dart  #   профиль студента
@@ -19,6 +20,7 @@ lib/
 │   └── auth_service.dart     #   демо-аккаунты, проверка пароля
 ├── providers/                # СОСТОЯНИЕ: ChangeNotifier
 │   ├── auth_provider.dart        # кто вошёл
+│   ├── language_provider.dart    # язык интерфейса (общий)
 │   ├── internship_provider.dart  # список, загрузка, поиск, фильтры
 │   ├── theme_provider.dart       # тема аккаунта
 │   ├── favorites_provider.dart   # избранное аккаунта
@@ -35,7 +37,8 @@ lib/
 └── widgets/                  # ДЕТАЛИ ЭКРАНОВ, которые повторяются
     ├── internship_card.dart, featured_card.dart, category_tile.dart
     ├── field_avatar.dart (Hero), field_style.dart, section_header.dart
-    └── loading_view.dart, error_view.dart
+    ├── loading_view.dart, error_view.dart
+    └── language_selector.dart (Рус / Қаз / Eng)
 ```
 
 Правило одной фразой: **модели** описывают данные, **сервисы** достают и сохраняют их, **провайдеры** хранят состояние и сообщают экранам об изменениях, **экраны** собираются из **виджетов**.
@@ -149,6 +152,9 @@ flowchart LR
 
 **Почему пароли прямо в коде?**
 Это демо-версия. В настоящем приложении логин и пароль проверял бы сервер, а пароль не хранился бы открытым текстом.
+
+**Как работает смена языка?**
+`LanguageProvider` хранит выбранный язык и сохраняет его на диск. Все тексты лежат в `l10n/app_strings.dart`, у каждой строки три варианта. Экраны берут тексты через `context.watch<LanguageProvider>().strings`, поэтому после `notifyListeners()` весь интерфейс сразу перерисовывается на новом языке.
 
 **Что такое `IndexedStack` в нижнем меню?**
 Он держит все 4 вкладки живыми и показывает одну. Поэтому при переключении не сбрасываются прокрутка и введённый текст.
