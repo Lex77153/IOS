@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ios/app.dart';
-import 'package:ios/providers/favorites_provider.dart';
+import 'package:ios/providers/auth_provider.dart';
 import 'package:ios/providers/internship_provider.dart';
 import 'package:ios/providers/profile_provider.dart';
 import 'package:ios/providers/theme_provider.dart';
@@ -60,24 +60,31 @@ MockClient okClient() => MockClient((request) async => okResponse());
 Finder cardText(String text) =>
     find.descendant(of: find.byType(InternshipCard), matching: find.text(text));
 
+// Вошёл daniel, но профиль у него пустой: так проверяем заполнение с нуля.
+const loggedInWithEmptyProfile = <String, Object>{
+  'current_user': 'daniel',
+  'profile_daniel': '{}',
+};
+
+// Приложение собирается так же, как в main.dart.
 // По умолчанию экран высокий, чтобы весь список построился без прокрутки.
 Future<void> pumpApp(
   WidgetTester tester,
   http.Client client, {
   Size size = const Size(800, 2400),
+  Map<String, Object> prefs = loggedInWithEmptyProfile,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(prefs);
   final storage = await StorageService.create();
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider(storage)),
-        ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
-        ChangeNotifierProvider(create: (_) => ProfileProvider(storage)),
+        Provider.value(value: storage),
+        ChangeNotifierProvider(create: (_) => AuthProvider(storage)),
         ChangeNotifierProvider(
           create: (_) => InternshipProvider(ApiService(client: client))..load(),
         ),
@@ -85,6 +92,22 @@ Future<void> pumpApp(
       child: const NewExpApp(),
     ),
   );
+}
+
+// Ввод логина и пароля на экране входа.
+Future<void> logIn(WidgetTester tester, String login, String password) async {
+  await tester.enterText(find.byKey(const Key('login_field')), login);
+  await tester.enterText(find.byKey(const Key('password_field')), password);
+  await tester.tap(find.byKey(const Key('login_button')));
+  await tester.pumpAndSettle();
+}
+
+// Выход через кнопку в шапке профиля.
+Future<void> logOut(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('profile_button')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('logout_button')));
+  await tester.pumpAndSettle();
 }
 
 // Вкладка профиля с навыком и экран редактирования: проверяем overflow.
@@ -392,6 +415,81 @@ void main() {
     await tester.ensureVisible(find.text('Flutter-разработчик').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Flutter-разработчик').first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('без входа — экран входа, неверный пароль — ошибка', (
+    tester,
+  ) async {
+    await pumpApp(tester, okClient(), prefs: {});
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login_button')), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+
+    await logIn(tester, 'daniel', '456'); // пароль от другого аккаунта
+    expect(find.text('Неверный логин или пароль'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+  });
+
+  testWidgets('вход: свой профиль, иконка и тема у каждого аккаунта', (
+    tester,
+  ) async {
+    await pumpApp(tester, okClient(), prefs: {});
+    await tester.pumpAndSettle();
+
+    // Нажатие на демо-аккаунт подставляет логин.
+    await tester.tap(find.byKey(const Key('account_daniel')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('password_field')), '123');
+    await tester.tap(find.byKey(const Key('login_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Привет, Даниэл!'), findsOneWidget);
+    BuildContext home() => tester.element(find.byType(HomeScreen));
+    expect(Theme.of(home()).brightness, Brightness.light);
+
+    await tester.tap(find.byKey(const Key('profile_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('@daniel'), findsOneWidget);
+    expect(find.byIcon(Icons.rocket_launch), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Flutter'), findsOneWidget);
+
+    // Второй аккаунт: тёмная тема, другая иконка и другие навыки.
+    await tester.tap(find.byKey(const Key('logout_button')));
+    await tester.pumpAndSettle();
+    await logIn(tester, 'almazbek', '456');
+    expect(find.text('Привет, Балтабай!'), findsOneWidget);
+    expect(Theme.of(home()).brightness, Brightness.dark);
+
+    await tester.tap(find.byKey(const Key('profile_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('@almazbek'), findsOneWidget);
+    expect(find.byIcon(Icons.palette), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Figma'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Flutter'), findsNothing);
+  });
+
+  testWidgets('избранное не смешивается между аккаунтами', (tester) async {
+    await pumpApp(tester, okClient(), prefs: {});
+    await tester.pumpAndSettle();
+
+    await logIn(tester, 'daniel', '123');
+    await tester.tap(find.byIcon(Icons.favorite_border).first);
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget); // значок избранного
+
+    await logOut(tester);
+    await logIn(tester, 'almazbek', '456');
+    expect(find.text('1'), findsNothing); // у второго аккаунта пусто
+
+    await logOut(tester);
+    await logIn(tester, 'daniel', '123');
+    expect(find.text('1'), findsOneWidget); // избранное daniel на месте
+  });
+
+  testWidgets('экран входа без overflow на маленьком экране', (tester) async {
+    await pumpApp(tester, okClient(), size: const Size(320, 568), prefs: {});
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

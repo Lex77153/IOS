@@ -18,7 +18,8 @@ const String body = '''
 void main() {
   test('код 200: список разбирается', () async {
     final client = MockClient(
-        (request) async => http.Response.bytes(utf8.encode(body), 200));
+      (request) async => http.Response.bytes(utf8.encode(body), 200),
+    );
     final list = await ApiService(client: client).fetchInternships();
     expect(list.length, 1);
     expect(list.first.title, 'Стажёр');
@@ -29,26 +30,45 @@ void main() {
     final client = MockClient((request) async => http.Response('', 500));
     expect(
       ApiService(client: client).fetchInternships(),
-      throwsA(isA<ApiException>()
-          .having((e) => e.message, 'message', 'Ошибка сервера: код 500')),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          'Ошибка сервера: код 500',
+        ),
+      ),
     );
   });
 
   test('SocketException: нет интернета', () async {
-    final client = MockClient((request) async => throw const SocketException('x'));
+    final client = MockClient(
+      (request) async => throw const SocketException('x'),
+    );
     expect(
       ApiService(client: client).fetchInternships(),
-      throwsA(isA<ApiException>()
-          .having((e) => e.message, 'message', 'Нет подключения к интернету')),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          'Нет подключения к интернету',
+        ),
+      ),
     );
   });
 
   test('неверный JSON: ApiException', () async {
-    final client = MockClient((request) async => http.Response('not json', 200));
+    final client = MockClient(
+      (request) async => http.Response('not json', 200),
+    );
     expect(
       ApiService(client: client).fetchInternships(),
-      throwsA(isA<ApiException>()
-          .having((e) => e.message, 'message', 'Неверный формат данных')),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          'Неверный формат данных',
+        ),
+      ),
     );
   });
 }

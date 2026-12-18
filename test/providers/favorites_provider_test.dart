@@ -28,7 +28,7 @@ void main() {
   });
 
   test('toggle добавляет и удаляет, count обновляется', () async {
-    final provider = FavoritesProvider(await StorageService.create());
+    final provider = FavoritesProvider(await StorageService.create(), 'daniel');
     expect(provider.count, 0);
 
     provider.toggle(item);
@@ -41,12 +41,20 @@ void main() {
   });
 
   test('избранное восстанавливается после перезапуска', () async {
-    final first = FavoritesProvider(await StorageService.create());
+    final first = FavoritesProvider(await StorageService.create(), 'daniel');
     first.toggle(item);
 
     // Новый провайдер и новый StorageService имитируют перезапуск приложения.
-    final second = FavoritesProvider(await StorageService.create());
+    final second = FavoritesProvider(await StorageService.create(), 'daniel');
     expect(second.count, 1);
     expect(second.items.first.title, 'Стажёр');
+  });
+
+  test('у каждого аккаунта своё избранное', () async {
+    final storage = await StorageService.create();
+    FavoritesProvider(storage, 'daniel').toggle(item);
+
+    expect(FavoritesProvider(storage, 'daniel').count, 1);
+    expect(FavoritesProvider(storage, 'almazbek').count, 0);
   });
 }

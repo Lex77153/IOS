@@ -7,8 +7,14 @@ import 'package:http/testing.dart';
 import 'package:ios/providers/internship_provider.dart';
 import 'package:ios/services/api_service.dart';
 
-String makeItem(int id, String title, String university, String format,
-    {String field = 'IT', num rating = 4.5}) {
+String makeItem(
+  int id,
+  String title,
+  String university,
+  String format, {
+  String field = 'IT',
+  num rating = 4.5,
+}) {
   return jsonEncode({
     'id': id,
     'title': title,
@@ -27,11 +33,13 @@ String makeItem(int id, String title, String university, String format,
 }
 
 InternshipProvider okProvider() {
-  final body = '[${makeItem(1, 'Flutter', 'SDU', 'online')},'
+  final body =
+      '[${makeItem(1, 'Flutter', 'SDU', 'online')},'
       '${makeItem(2, 'Дизайн', 'КБТУ', 'offline')},'
       '${makeItem(3, 'Аналитика', 'SDU', 'hybrid')}]';
   final client = MockClient(
-      (request) async => http.Response.bytes(utf8.encode(body), 200));
+    (request) async => http.Response.bytes(utf8.encode(body), 200),
+  );
   return InternshipProvider(ApiService(client: client));
 }
 
@@ -47,7 +55,9 @@ void main() {
   });
 
   test('load: ошибка сети', () async {
-    final client = MockClient((request) async => throw const SocketException('x'));
+    final client = MockClient(
+      (request) async => throw const SocketException('x'),
+    );
     final provider = InternshipProvider(ApiService(client: client));
     await provider.load();
     expect(provider.status, LoadStatus.error);
@@ -82,14 +92,16 @@ void main() {
   });
 
   InternshipProvider fieldsProvider() {
-    final body = '[${makeItem(1, 'A', 'SDU', 'online', field: 'IT', rating: 4.1)},'
+    final body =
+        '[${makeItem(1, 'A', 'SDU', 'online', field: 'IT', rating: 4.1)},'
         '${makeItem(2, 'B', 'КБТУ', 'offline', field: 'Дизайн', rating: 4.9)},'
         '${makeItem(3, 'C', 'SDU', 'hybrid', field: 'IT', rating: 4.5)},'
         '${makeItem(4, 'D', 'SDU', 'online', field: 'Финансы', rating: 3.0)},'
         '${makeItem(5, 'E', 'SDU', 'online', field: 'IT', rating: 4.7)},'
         '${makeItem(6, 'F', 'SDU', 'online', field: 'IT', rating: 4.0)}]';
     final client = MockClient(
-        (request) async => http.Response.bytes(utf8.encode(body), 200));
+      (request) async => http.Response.bytes(utf8.encode(body), 200),
+    );
     return InternshipProvider(ApiService(client: client));
   }
 

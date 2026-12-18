@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios/models/internship.dart';
+import 'package:ios/models/student_profile.dart';
 import 'package:ios/providers/profile_provider.dart';
 import 'package:ios/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,7 +45,7 @@ void main() {
   });
 
   test('addSkill добавляет навык, removeSkill удаляет', () async {
-    final provider = ProfileProvider(await StorageService.create());
+    final provider = ProfileProvider(await StorageService.create(), 'daniel');
     expect(provider.profile.skills, isEmpty);
 
     expect(provider.addSkill('  Flutter '), true);
@@ -55,7 +56,7 @@ void main() {
   });
 
   test('дубликат и пустой навык игнорируются', () async {
-    final provider = ProfileProvider(await StorageService.create());
+    final provider = ProfileProvider(await StorageService.create(), 'daniel');
     provider.addSkill('Flutter');
 
     expect(provider.addSkill('flutter'), false);
@@ -64,7 +65,7 @@ void main() {
   });
 
   test('updateInfo меняет поля и уведомляет слушателей', () async {
-    final provider = ProfileProvider(await StorageService.create());
+    final provider = ProfileProvider(await StorageService.create(), 'daniel');
     var notified = 0;
     provider.addListener(() => notified++);
 
@@ -76,25 +77,46 @@ void main() {
   });
 
   test('профиль сохраняется после перезапуска', () async {
-    final first = ProfileProvider(await StorageService.create());
+    final first = ProfileProvider(await StorageService.create(), 'daniel');
     first.updateInfo(name: 'Айдар', email: 'a@sdu.edu.kz');
     first.addSkill('Dart');
     // Даём записи на диск завершиться.
     await Future<void>.delayed(Duration.zero);
 
     // «Перезапуск»: новый StorageService и новый провайдер.
-    final second = ProfileProvider(await StorageService.create());
+    final second = ProfileProvider(await StorageService.create(), 'daniel');
     expect(second.profile.name, 'Айдар');
     expect(second.profile.email, 'a@sdu.edu.kz');
     expect(second.profile.skills, ['Dart']);
   });
 
   test('matchingInternships подбирает по навыкам без учёта регистра', () async {
-    final provider = ProfileProvider(await StorageService.create());
+    final provider = ProfileProvider(await StorageService.create(), 'daniel');
     expect(provider.matchingInternships([dartJob, designJob]), isEmpty);
 
     provider.addSkill('dart');
     final result = provider.matchingInternships([dartJob, designJob]);
     expect(result.map((e) => e.id), [1]);
   });
+
+  test(
+    'профиль по умолчанию, затем сохранённый, у каждого аккаунта свой',
+    () async {
+      final storage = await StorageService.create();
+      const start = StudentProfile(name: 'Даниэл', skills: ['Flutter']);
+
+      // Пока ничего не сохраняли — профиль аккаунта по умолчанию.
+      final first = ProfileProvider(storage, 'daniel', initial: start);
+      expect(first.profile.name, 'Даниэл');
+      first.addSkill('Git');
+      await Future<void>.delayed(Duration.zero);
+
+      // После сохранения читается уже сохранённый профиль.
+      final again = ProfileProvider(storage, 'daniel', initial: start);
+      expect(again.profile.skills, ['Flutter', 'Git']);
+
+      // У другого аккаунта профиль свой.
+      expect(ProfileProvider(storage, 'almazbek').profile.skills, isEmpty);
+    },
+  );
 }

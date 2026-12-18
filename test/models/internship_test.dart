@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios/models/internship.dart';
 
-Map<String, dynamic> sampleJson({Object rating = 4.5, String format = 'online'}) {
+Map<String, dynamic> sampleJson({
+  Object rating = 4.5,
+  String format = 'online',
+}) {
   return {
     'id': 1,
     'title': 'Стажёр',
@@ -37,9 +40,21 @@ void main() {
   });
 
   test('formatLabel возвращает русское название', () {
-    expect(Internship.fromJson(sampleJson(format: 'online')).formatLabel, 'Онлайн');
-    expect(Internship.fromJson(sampleJson(format: 'offline')).formatLabel, 'Офлайн');
-    expect(Internship.fromJson(sampleJson(format: 'hybrid')).formatLabel, 'Гибрид');
-    expect(Internship.fromJson(sampleJson(format: 'other')).formatLabel, 'other');
+    expect(
+      Internship.fromJson(sampleJson(format: 'online')).formatLabel,
+      'Онлайн',
+    );
+    expect(
+      Internship.fromJson(sampleJson(format: 'offline')).formatLabel,
+      'Офлайн',
+    );
+    expect(
+      Internship.fromJson(sampleJson(format: 'hybrid')).formatLabel,
+      'Гибрид',
+    );
+    expect(
+      Internship.fromJson(sampleJson(format: 'other')).formatLabel,
+      'other',
+    );
   });
 }
