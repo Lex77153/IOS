@@ -55,7 +55,9 @@ class AppTheme {
           backgroundColor: AppColors.red,
           foregroundColor: AppColors.white,
           minimumSize: const Size(64, 54),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
@@ -82,16 +84,27 @@ class AppTheme {
         indicatorColor: isDark
             ? AppColors.red.withValues(alpha: 0.4)
             : AppColors.redLight,
+        // Выбранная вкладка — красная иконка, остальные — серые.
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: isDark ? Colors.white : AppColors.red);
+          }
+          return const IconThemeData(color: AppColors.grey);
+        }),
       ),
       textTheme: base.textTheme.copyWith(
-        headlineMedium:
-            base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-        headlineSmall:
-            base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        titleLarge:
-            base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        titleMedium:
-            base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        headlineMedium: base.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
+        headlineSmall: base.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        titleLarge: base.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

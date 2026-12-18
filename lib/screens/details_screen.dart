@@ -20,7 +20,9 @@ class DetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // watch: иконка сердечка обновляется после нажатия.
-    final isFavorite = context.watch<FavoritesProvider>().isFavorite(internship.id);
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(
+      internship.id,
+    );
     final color = colorForField(internship.field);
     final background = Theme.of(context).scaffoldBackgroundColor;
     final textTheme = Theme.of(context).textTheme;
@@ -41,7 +43,8 @@ class DetailsScreen extends StatelessWidget {
                   tooltip: 'В избранное',
                   // read: разовое действие. Провайдер общий, поэтому значок
                   // на главном экране обновится сразу.
-                  onPressed: () => context.read<FavoritesProvider>().toggle(internship),
+                  onPressed: () =>
+                      context.read<FavoritesProvider>().toggle(internship),
                   icon: Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: isFavorite ? AppColors.red : AppColors.black,
@@ -78,8 +81,9 @@ class DetailsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: background,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(28)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(28),
+                  ),
                 ),
                 child: Center(
                   child: ConstrainedBox(
@@ -91,34 +95,49 @@ class DetailsScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           internship.company,
-                          style: textTheme.titleMedium
-                              ?.copyWith(color: AppColors.grey),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: AppColors.grey,
+                          ),
                         ),
                         const SizedBox(height: 16),
-                        // Wrap: плитки переносятся на новую строку на узком экране.
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
+                        // Сетка 2x2: Expanded делит ширину строки поровну,
+                        // поэтому плитки занимают всю ширину на любом экране.
+                        Row(
                           children: [
-                            _InfoTile(
-                              icon: Icons.public,
-                              label: 'Формат',
-                              value: internship.formatLabel,
+                            Expanded(
+                              child: _InfoTile(
+                                icon: Icons.public,
+                                label: 'Формат',
+                                value: internship.formatLabel,
+                              ),
                             ),
-                            _InfoTile(
-                              icon: Icons.location_city,
-                              label: 'Город',
-                              value: internship.city,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _InfoTile(
+                                icon: Icons.location_city,
+                                label: 'Город',
+                                value: internship.city,
+                              ),
                             ),
-                            _InfoTile(
-                              icon: Icons.schedule,
-                              label: 'Длительность',
-                              value: '${internship.durationWeeks} нед.',
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _InfoTile(
+                                icon: Icons.schedule,
+                                label: 'Длительность',
+                                value: '${internship.durationWeeks} нед.',
+                              ),
                             ),
-                            _InfoTile(
-                              icon: Icons.people,
-                              label: 'Мест',
-                              value: '${internship.spots}',
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _InfoTile(
+                                icon: Icons.people,
+                                label: 'Мест',
+                                value: '${internship.spots}',
+                              ),
                             ),
                           ],
                         ),
@@ -227,7 +246,6 @@ class _InfoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 136,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
@@ -238,7 +256,12 @@ class _InfoTile extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.red),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.grey, fontSize: 12),
+          ),
           Text(
             value,
             maxLines: 1,
@@ -257,7 +280,11 @@ class _Pill extends StatelessWidget {
   final String text;
   final bool highlighted;
 
-  const _Pill({required this.icon, required this.text, this.highlighted = false});
+  const _Pill({
+    required this.icon,
+    required this.text,
+    this.highlighted = false,
+  });
 
   @override
   Widget build(BuildContext context) {
