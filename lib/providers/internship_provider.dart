@@ -16,6 +16,7 @@ class InternshipProvider extends ChangeNotifier {
   String? errorMessage;
   String _query = '';
   String? _format; // null означает "все форматы"
+  String? _field; // null означает "все направления"
   Timer? _debounce;
 
   InternshipProvider(this._api);
@@ -23,6 +24,8 @@ class InternshipProvider extends ChangeNotifier {
   String get query => _query;
 
   String? get selectedFormat => _format;
+
+  String? get selectedField => _field;
 
   Future<void> load() async {
     status = LoadStatus.loading;
@@ -45,13 +48,14 @@ class InternshipProvider extends ChangeNotifier {
     final q = _query.toLowerCase();
     return _all.where((item) {
       final matchesFormat = _format == null || item.format == _format;
+      final matchesField = _field == null || item.field == _field;
       final matchesQuery = q.isEmpty ||
           item.title.toLowerCase().contains(q) ||
           item.company.toLowerCase().contains(q) ||
           item.university.toLowerCase().contains(q) ||
           item.city.toLowerCase().contains(q) ||
           item.field.toLowerCase().contains(q);
-      return matchesFormat && matchesQuery;
+      return matchesFormat && matchesField && matchesQuery;
     }).toList();
   }
 
@@ -67,6 +71,26 @@ class InternshipProvider extends ChangeNotifier {
   void setFormat(String? format) {
     _format = format;
     notifyListeners();
+  }
+
+  // Повторное нажатие на то же направление снимает фильтр.
+  void setField(String? field) {
+    _field = (field == _field) ? null : field;
+    notifyListeners();
+  }
+
+  // Топ-5 стажировок по рейтингу для карусели.
+  List<Internship> get featured {
+    // Копируем список, чтобы sort не изменил исходный _all.
+    final sorted = [..._all]..sort((a, b) => b.rating.compareTo(a.rating));
+    return sorted.take(5).toList();
+  }
+
+  // Уникальные направления по алфавиту (для плиток категорий).
+  List<String> get fields {
+    final names = _all.map((e) => e.field).toSet().toList();
+    names.sort();
+    return names;
   }
 
   // Уникальные университеты-партнёры по алфавиту.
