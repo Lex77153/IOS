@@ -76,8 +76,13 @@ class InternshipProvider extends ChangeNotifier {
     return names;
   }
 
+  // Все стажировки университета (без учёта поиска на главном экране).
+  List<Internship> internshipsForUniversity(String name) {
+    return _all.where((e) => e.university == name).toList();
+  }
+
   int countForUniversity(String name) {
-    return _all.where((e) => e.university == name).length;
+    return internshipsForUniversity(name).length;
   }
 
   @override

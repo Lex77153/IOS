@@ -35,17 +35,14 @@ class UniversitiesScreen extends StatelessWidget {
       );
     }
 
-    // Внутри раскрытого университета показываем его стажировки.
-    // Берём visibleInternships (с учётом поиска и фильтра на главной):
-    // отдельного геттера для полного списка в провайдере нет.
-    final visible = provider.visibleInternships;
     final names = provider.universities;
 
     return ListView.builder(
       itemCount: names.length,
       itemBuilder: (context, index) {
         final name = names[index];
-        final items = visible.where((e) => e.university == name).toList();
+        // Внутри раскрытого университета показываем все его стажировки.
+        final items = provider.internshipsForUniversity(name);
         return ExpansionTile(
           leading: const Icon(Icons.school),
           title: Text(name),
