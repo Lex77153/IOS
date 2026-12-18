@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../models/internship.dart';
 import '../providers/favorites_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/field_avatar.dart';
+import '../widgets/field_style.dart';
 
 class DetailsScreen extends StatelessWidget {
   final Internship internship;
@@ -14,80 +16,167 @@ class DetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch: иконка сердечка обновляется после нажатия.
     final isFavorite = context.watch<FavoritesProvider>().isFavorite(internship.id);
+    final color = colorForField(internship.field);
+    final background = Theme.of(context).scaffoldBackgroundColor;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Стажировка'),
-        actions: [
-          IconButton(
-            key: const Key('details_favorite_button'),
-            tooltip: 'В избранное',
-            // read: разовое действие. Провайдер общий, поэтому значок
-            // на главном экране обновится сразу.
-            onPressed: () => context.read<FavoritesProvider>().toggle(internship),
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? Colors.red : null,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 240,
+            pinned: true,
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            actions: [
+              CircleAvatar(
+                backgroundColor: Colors.white,
+                child: IconButton(
+                  key: const Key('details_favorite_button'),
+                  tooltip: 'В избранное',
+                  // read: разовое действие. Провайдер общий, поэтому значок
+                  // на главном экране обновится сразу.
+                  onPressed: () => context.read<FavoritesProvider>().toggle(internship),
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite ? AppColors.red : AppColors.black,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color.lerp(color, Colors.black, 0.3)!, color],
+                  ),
+                ),
+                child: Center(
+                  child: FieldAvatar(internship: internship, size: 96),
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            // Цветная подложка + белый контейнер со скруглёнными верхними углами.
+            child: Container(
+              color: color,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: background,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 700),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(internship.title, style: textTheme.headlineSmall),
+                        const SizedBox(height: 4),
+                        Text(
+                          internship.company,
+                          style: textTheme.titleMedium
+                              ?.copyWith(color: AppColors.grey),
+                        ),
+                        const SizedBox(height: 16),
+                        // Wrap: плитки переносятся на новую строку на узком экране.
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            _InfoTile(
+                              icon: Icons.public,
+                              label: 'Формат',
+                              value: internship.formatLabel,
+                            ),
+                            _InfoTile(
+                              icon: Icons.location_city,
+                              label: 'Город',
+                              value: internship.city,
+                            ),
+                            _InfoTile(
+                              icon: Icons.schedule,
+                              label: 'Длительность',
+                              value: '${internship.durationWeeks} нед.',
+                            ),
+                            _InfoTile(
+                              icon: Icons.people,
+                              label: 'Мест',
+                              value: '${internship.spots}',
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _Pill(
+                              icon: Icons.school,
+                              text: internship.university,
+                            ),
+                            _Pill(
+                              icon: Icons.star,
+                              text: '${internship.rating}',
+                            ),
+                            const _Pill(
+                              icon: Icons.check_circle,
+                              text: 'Бесплатная стажировка',
+                              highlighted: true,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        Text('Описание', style: textTheme.titleLarge),
+                        const SizedBox(height: 8),
+                        Text(internship.description),
+                        const SizedBox(height: 24),
+                        Text('Навыки', style: textTheme.titleLarge),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final skill in internship.skills)
+                              Chip(label: Text(skill)),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          'Дедлайн: ${internship.deadline}',
+                          style: textTheme.titleMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(child: FieldAvatar(internship: internship, radius: 40)),
-                  const SizedBox(height: 16),
-                  Text(
-                    internship.title,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(internship.company, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      Chip(avatar: const Icon(Icons.school, size: 18), label: Text(internship.university)),
-                      Chip(avatar: const Icon(Icons.location_city, size: 18), label: Text(internship.city)),
-                      Chip(avatar: const Icon(Icons.public, size: 18), label: Text(internship.formatLabel)),
-                      Chip(label: Text('${internship.durationWeeks} недель')),
-                      Chip(label: Text('Мест: ${internship.spots}')),
-                      Chip(label: Text('Рейтинг: ${internship.rating}')),
-                      Chip(label: Text('Дедлайн: ${internship.deadline}')),
-                      const Chip(label: Text('Бесплатная стажировка')),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Описание', style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(internship.description),
-                  const SizedBox(height: 16),
-                  Text('Навыки', style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      for (final skill in internship.skills) Chip(label: Text(skill)),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      key: const Key('apply_button'),
-                      onPressed: () => _showApplyDialog(context),
-                      child: const Text('Откликнуться'),
-                    ),
-                  ),
-                ],
+      // Кнопка всегда видна внизу экрана.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 700),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const Key('apply_button'),
+                  onPressed: () => _showApplyDialog(context),
+                  child: const Text('Откликнуться'),
+                ),
               ),
             ),
           ),
@@ -107,6 +196,83 @@ class DetailsScreen extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Плитка с одним фактом: иконка, подпись и значение.
+class _InfoTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _InfoTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 136,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: AppColors.red),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Овальная метка с иконкой.
+class _Pill extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool highlighted;
+
+  const _Pill({required this.icon, required this.text, this.highlighted = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: highlighted
+            ? AppColors.red.withValues(alpha: 0.12)
+            : Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: AppColors.red),
+          const SizedBox(width: 6),
+          // Flexible: длинное название обрезается, а не вылезает за экран.
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
