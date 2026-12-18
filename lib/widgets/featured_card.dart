@@ -19,7 +19,7 @@ class FeaturedCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: Container(
-          decoration: BoxDecoration(gradient: gradientForField(internship.field)),
+          decoration: const BoxDecoration(gradient: cardGradient),
           child: InkWell(
             onTap: () {
               Navigator.push(
@@ -50,7 +50,9 @@ class FeaturedCard extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),

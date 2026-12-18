@@ -24,11 +24,11 @@ class InternshipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // watch в build: карточка перерисовывается, когда меняется избранное.
-    final isFavorite = context.watch<FavoritesProvider>().isFavorite(internship.id);
-    final grey = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: AppColors.grey,
-          fontSize: 13,
-        );
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(
+      internship.id,
+    );
+    final grey = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: AppColors.grey, fontSize: 13);
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -51,9 +51,7 @@ class InternshipCard extends StatelessWidget {
             // Баннер: градиент, большая иконка справа, метка и сердечко.
             Container(
               height: 110,
-              decoration: BoxDecoration(
-                gradient: gradientForField(internship.field),
-              ),
+              decoration: const BoxDecoration(gradient: cardGradient),
               child: Stack(
                 children: [
                   Positioned(
@@ -70,7 +68,9 @@ class InternshipCard extends StatelessWidget {
                     top: 12,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
@@ -105,8 +105,9 @@ class InternshipCard extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         // read в onPressed: нам нужно только вызвать действие один раз,
                         // подписываться на изменения внутри обработчика не нужно.
-                        onPressed: () =>
-                            context.read<FavoritesProvider>().toggle(internship),
+                        onPressed: () => context
+                            .read<FavoritesProvider>()
+                            .toggle(internship),
                         icon: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 22,

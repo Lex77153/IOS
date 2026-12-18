@@ -6,7 +6,6 @@ import '../providers/favorites_provider.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/field_avatar.dart';
-import '../widgets/field_style.dart';
 
 class DetailsScreen extends StatelessWidget {
   final Internship internship;
@@ -24,7 +23,8 @@ class DetailsScreen extends StatelessWidget {
     final isFavorite = context.watch<FavoritesProvider>().isFavorite(
       internship.id,
     );
-    final color = colorForField(internship.field);
+    // Единый фирменный красный для шапки всех стажировок.
+    const color = AppColors.red;
     final background = Theme.of(context).scaffoldBackgroundColor;
     final textTheme = Theme.of(context).textTheme;
 

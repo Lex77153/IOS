@@ -25,7 +25,8 @@ class FieldAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: colorForField(internship.field),
+          // Полупрозрачный белый квадрат хорошо виден на красном фоне.
+          color: Colors.white.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Icon(
