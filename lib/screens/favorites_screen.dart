@@ -19,7 +19,7 @@ class FavoritesScreen extends StatelessWidget {
         centerTitle: false,
         title: Text(
           'Избранное',
-          style: Theme.of(context).textTheme.headlineMedium,
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
       body: Center(

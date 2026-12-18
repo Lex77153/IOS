@@ -75,12 +75,12 @@ class InternshipCard extends StatelessWidget {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Бесплатно',
-                        style: TextStyle(
+                        style: AppTheme.manrope(
+                          700,
+                          size: 12,
                           color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -127,7 +127,7 @@ class InternshipCard extends StatelessWidget {
                     internship.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: AppTheme.manrope(800, size: 16),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -144,9 +144,10 @@ class InternshipCard extends StatelessWidget {
                     children: [
                       Text(
                         '★ ${internship.rating}',
-                        style: grey?.copyWith(
+                        style: AppTheme.manrope(
+                          800,
+                          size: 13,
                           color: AppColors.red,
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(internship.formatLabel, style: grey),

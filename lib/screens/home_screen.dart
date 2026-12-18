@@ -192,9 +192,9 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(label),
-        labelStyle: TextStyle(
+        labelStyle: AppTheme.manrope(
+          600,
           color: selected ? Colors.white : null,
-          fontWeight: FontWeight.w600,
         ),
         showCheckmark: false,
         selected: selected,

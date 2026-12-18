@@ -20,7 +20,7 @@ class UniversitiesScreen extends StatelessWidget {
         centerTitle: false,
         title: Text(
           'Университеты',
-          style: Theme.of(context).textTheme.headlineMedium,
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
       body: Center(
@@ -70,7 +70,7 @@ class UniversitiesScreen extends StatelessWidget {
             ),
             title: Text(
               name,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: AppTheme.manrope(800),
             ),
             subtitle: Text(
               'Стажировок: ${provider.countForUniversity(name)}',

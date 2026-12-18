@@ -49,10 +49,7 @@ class CategoryTile extends StatelessWidget {
               field,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-              ),
+              style: AppTheme.manrope(selected ? 800 : 600, size: 13),
             ),
           ],
         ),

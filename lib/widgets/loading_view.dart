@@ -8,18 +8,15 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.red),
-            SizedBox(height: 16),
-            Text(
-              'Загружаем стажировки...',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            const CircularProgressIndicator(color: AppColors.red),
+            const SizedBox(height: 16),
+            Text('Загружаем стажировки...', style: AppTheme.manrope(700)),
           ],
         ),
       ),

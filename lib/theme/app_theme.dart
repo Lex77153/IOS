@@ -15,6 +15,31 @@ class AppColors {
 
 // Светлая и тёмная темы собираются одним методом, отличаются только цвета.
 class AppTheme {
+  // Manrope — переменный шрифт: толщину задаём через ось 'wght'.
+  static TextStyle manrope(double weight, {double? size, Color? color}) =>
+      TextStyle(
+        fontFamily: 'Manrope',
+        fontSize: size,
+        color: color,
+        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+        fontVariations: [FontVariation('wght', weight)],
+      );
+
+  // Копия готового стиля темы с другой толщиной Manrope.
+  static TextStyle? _weight(TextStyle? style, double weight) => style?.copyWith(
+    fontFamily: 'Manrope',
+    fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+    fontVariations: [FontVariation('wght', weight)],
+  );
+
+  // Unbounded — широкий шрифт, поэтому размеры скромные.
+  static TextStyle? _unbounded(TextStyle? style, double weight, double size) =>
+      style?.copyWith(
+        fontFamily: 'Unbounded',
+        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+        fontSize: size,
+      );
+
   static ThemeData light() => _build(Brightness.light);
 
   static ThemeData dark() => _build(Brightness.dark);
@@ -26,6 +51,7 @@ class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: 'Manrope',
       brightness: brightness,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.red,
@@ -40,10 +66,11 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: background,
-        titleTextStyle: base.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w800,
-          color: base.colorScheme.onSurface,
-        ),
+        titleTextStyle: _unbounded(
+          base.textTheme.titleLarge,
+          700,
+          18,
+        )?.copyWith(color: base.colorScheme.onSurface),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -58,7 +85,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          textStyle: manrope(700, size: 16),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -66,8 +93,8 @@ class AppTheme {
         side: BorderSide.none,
         backgroundColor: surface,
         selectedColor: AppColors.red,
-        labelStyle: TextStyle(color: base.colorScheme.onSurface),
-        secondaryLabelStyle: const TextStyle(color: AppColors.white),
+        labelStyle: manrope(600, color: base.colorScheme.onSurface),
+        secondaryLabelStyle: manrope(600, color: AppColors.white),
         checkmarkColor: AppColors.white,
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -93,18 +120,22 @@ class AppTheme {
         }),
       ),
       textTheme: base.textTheme.copyWith(
-        headlineMedium: base.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w800,
-        ),
-        headlineSmall: base.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        titleLarge: base.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        titleMedium: base.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
+        // Заголовки — Unbounded, всё остальное — Manrope.
+        displayLarge: _unbounded(base.textTheme.displayLarge, 700, 40),
+        displayMedium: _unbounded(base.textTheme.displayMedium, 700, 34),
+        displaySmall: _unbounded(base.textTheme.displaySmall, 700, 30),
+        headlineLarge: _unbounded(base.textTheme.headlineLarge, 700, 28),
+        headlineMedium: _unbounded(base.textTheme.headlineMedium, 700, 26),
+        headlineSmall: _unbounded(base.textTheme.headlineSmall, 600, 22),
+        titleLarge: _unbounded(base.textTheme.titleLarge, 600, 18),
+        titleMedium: _weight(base.textTheme.titleMedium, 700),
+        titleSmall: _weight(base.textTheme.titleSmall, 700),
+        bodyLarge: _weight(base.textTheme.bodyLarge, 500),
+        bodyMedium: _weight(base.textTheme.bodyMedium, 500),
+        bodySmall: _weight(base.textTheme.bodySmall, 500),
+        labelLarge: _weight(base.textTheme.labelLarge, 600),
+        labelMedium: _weight(base.textTheme.labelMedium, 600),
+        labelSmall: _weight(base.textTheme.labelSmall, 600),
       ),
     );
   }

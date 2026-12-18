@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/internship.dart';
 import '../screens/details_screen.dart';
+import '../theme/app_theme.dart';
 import 'field_style.dart';
 
 // Большая карточка для карусели. Без Hero: на экране уже есть такой же
@@ -56,10 +57,10 @@ class FeaturedCard extends StatelessWidget {
                         ),
                         child: Text(
                           '★ ${internship.rating}',
-                          style: const TextStyle(
+                          style: AppTheme.manrope(
+                            700,
+                            size: 13,
                             color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
                           ),
                         ),
                       ),
@@ -68,10 +69,10 @@ class FeaturedCard extends StatelessWidget {
                         internship.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: AppTheme.manrope(
+                          800,
+                          size: 20,
                           color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 4),
