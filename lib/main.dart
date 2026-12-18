@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  runApp(const MainApp());
-}
+import 'app.dart';
+import 'providers/favorites_provider.dart';
+import 'providers/internship_provider.dart';
+import 'providers/theme_provider.dart';
+import 'services/api_service.dart';
+import 'services/storage_service.dart';
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Читаем диск ДО runApp: тема и избранное готовы уже к первому кадру,
+  // поэтому нет мигания светлой темы при запуске.
+  final storage = await StorageService.create();
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+  runApp(
+    // Единое хранилище состояния: все экраны берут данные из этих провайдеров.
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider(storage)),
+        ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
+        // ..load() сразу запускает загрузку списка с сервера.
+        ChangeNotifierProvider(create: (_) => InternshipProvider(ApiService())..load()),
+      ],
+      child: const InternHubApp(),
+    ),
+  );
 }
