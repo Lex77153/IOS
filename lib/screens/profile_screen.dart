@@ -172,6 +172,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             for (final skill in skills)
               InputChip(
                 label: Text(skill),
+                // Серый фон, чтобы чип был виден на белой карточке.
+                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                 // read в обработчике: только вызываем действие.
                 onDeleted: () =>
                     context.read<ProfileProvider>().removeSkill(skill),
@@ -187,8 +189,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 controller: _skillController,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _addSkill(),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Новый навык, например Flutter',
+                  // Серая заливка поля внутри белой карточки.
+                  fillColor: Theme.of(context).scaffoldBackgroundColor,
                 ),
               ),
             ),

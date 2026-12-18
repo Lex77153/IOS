@@ -119,7 +119,9 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: fill,
-        border: OutlineInputBorder(
+        // UnderlineInputBorder без линии: подпись поля остаётся внутри
+        // закруглённого поля, а не вылезает над его краем.
+        border: UnderlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),

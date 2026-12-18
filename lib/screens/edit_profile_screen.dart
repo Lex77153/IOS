@@ -70,7 +70,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Редактирование')),
-      body: Center(
+      // Align сверху: форма начинается под заголовком и не прыгает,
+      // когда появляется клавиатура.
+      body: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: SingleChildScrollView(
