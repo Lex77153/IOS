@@ -13,7 +13,7 @@ class InternshipProvider extends ChangeNotifier {
 
   LoadStatus status = LoadStatus.loading;
   List<Internship> _all = [];
-  String? errorMessage;
+  ApiException? error; // последняя ошибка загрузки (тип и код)
   String _query = '';
   String? _format; // null означает "все форматы"
   String? _field; // null означает "все направления"
@@ -32,7 +32,7 @@ class InternshipProvider extends ChangeNotifier {
 
   Future<void> load() async {
     status = LoadStatus.loading;
-    errorMessage = null;
+    error = null;
     notifyListeners();
 
     try {
@@ -40,7 +40,7 @@ class InternshipProvider extends ChangeNotifier {
       status = LoadStatus.success;
     } on ApiException catch (e) {
       status = LoadStatus.error;
-      errorMessage = e.message;
+      error = e;
     } finally {
       notifyListeners();
     }
@@ -52,7 +52,8 @@ class InternshipProvider extends ChangeNotifier {
     return _all.where((item) {
       final matchesFormat = _format == null || item.format == _format;
       final matchesField = _field == null || item.field == _field;
-      final matchesQuery = q.isEmpty ||
+      final matchesQuery =
+          q.isEmpty ||
           item.title.toLowerCase().contains(q) ||
           item.company.toLowerCase().contains(q) ||
           item.university.toLowerCase().contains(q) ||

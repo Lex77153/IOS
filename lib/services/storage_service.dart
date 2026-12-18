@@ -13,6 +13,7 @@ class StorageService {
   static const String darkModeKey = 'dark_mode';
   static const String favoritesKey = 'favorites';
   static const String profileKey = 'profile';
+  static const String languageKey = 'language'; // общий для всех аккаунтов
 
   final SharedPreferences _prefs;
 
@@ -36,6 +37,14 @@ class StorageService {
     } else {
       await _prefs.setString(currentUserKey, userId);
     }
+  }
+
+  // Код языка интерфейса: "ru", "kk" или "en" (null — ещё не выбирали).
+  // Язык общий: экран входа тоже должен быть на выбранном языке.
+  String? loadLanguage() => _prefs.getString(languageKey);
+
+  Future<void> saveLanguage(String code) async {
+    await _prefs.setString(languageKey, code);
   }
 
   // null — тему ещё не меняли, тогда берётся тема аккаунта по умолчанию.

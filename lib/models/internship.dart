@@ -69,18 +69,4 @@ class Internship {
       'skills': skills,
     };
   }
-
-  // Человекочитаемое название формата для интерфейса.
-  String get formatLabel {
-    switch (format) {
-      case 'online':
-        return 'Онлайн';
-      case 'offline':
-        return 'Офлайн';
-      case 'hybrid':
-        return 'Гибрид';
-      default:
-        return format;
-    }
-  }
 }
