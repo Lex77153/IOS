@@ -4,10 +4,13 @@ import 'package:provider/provider.dart';
 
 import '../models/student_profile.dart';
 import '../providers/auth_provider.dart';
+import '../l10n/app_strings.dart';
 import '../providers/internship_provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/internship_card.dart';
+import '../widgets/language_selector.dart';
 import '../widgets/section_header.dart';
 import 'edit_profile_screen.dart';
 
@@ -36,8 +39,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (added) {
       _skillController.clear();
     } else if (text.trim().isNotEmpty) {
+      final s = context.read<LanguageProvider>().strings;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Такой навык уже есть')));
+          .showSnackBar(SnackBar(content: Text(s.skillExists)));
     }
   }
 
@@ -49,6 +53,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final matching = profileProvider.matchingInternships(
       context.watch<InternshipProvider>().allInternships,
     );
+    // watch: при смене языка профиль перестраивается с новыми текстами.
+    final s = context.watch<LanguageProvider>().strings;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -66,7 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    _buildHeader(context),
+                    _buildHeader(context, s),
                     const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -79,25 +85,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                         icon: const Icon(Icons.edit),
-                        label: const Text('Редактировать профиль'),
+                        label: Text(s.editProfile),
                       ),
                     ),
                     _InfoCard(
-                      title: 'О себе',
+                      title: s.about,
                       child: profile.about.isEmpty
-                          ? const _Hint('Расскажите о себе')
+                          ? _Hint(s.tellAbout)
                           : Text(profile.about),
                     ),
                     _InfoCard(
-                      title: 'Навыки',
-                      child: _buildSkills(context, profile.skills),
+                      title: s.skills,
+                      child: _buildSkills(context, profile.skills, s),
                     ),
                     _InfoCard(
-                      title: 'Контакты',
-                      child: _buildContacts(profile),
+                      title: s.contacts,
+                      child: _buildContacts(profile, s),
+                    ),
+                    // Смена языка: Рус / Қаз / Eng, выбор сохраняется на диск.
+                    _InfoCard(
+                      title: s.languageTitle,
+                      child: const LanguageSelector(),
                     ),
                     SectionHeader(
-                      title: 'Подходят по навыкам',
+                      title: s.matching,
                       trailing: profile.skills.isEmpty
                           ? null
                           : Text(
@@ -109,12 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                     ),
                     if (profile.skills.isEmpty)
-                      const _InfoCard(
-                        title: null,
-                        child: _Hint(
-                          'Добавьте навыки, и мы подберём стажировки',
-                        ),
-                      )
+                      _InfoCard(title: null, child: _Hint(s.addSkillsHint))
                     else
                       for (final item in matching)
                         InternshipCard(internship: item, heroPrefix: 'profile'),
@@ -130,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // Красная шапка: аватар аккаунта, имя, университет, курс и кнопка выхода.
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, AppStrings s) {
     final profile = context.watch<ProfileProvider>().profile;
     final account = context.watch<AuthProvider>().account;
     final textTheme = Theme.of(context).textTheme;
@@ -150,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             alignment: Alignment.centerRight,
             child: IconButton(
               key: const Key('logout_button'),
-              tooltip: 'Выйти из аккаунта',
+              tooltip: s.logout,
               color: Colors.white,
               // read в обработчике: только вызываем действие.
               onPressed: () => context.read<AuthProvider>().logout(),
@@ -176,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
           const SizedBox(height: 16),
           Text(
-            profile.isEmpty ? 'Ваш профиль' : profile.name,
+            profile.isEmpty ? s.yourProfile : profile.name,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -195,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildSkills(BuildContext context, List<String> skills) {
+  Widget _buildSkills(BuildContext context, List<String> skills, AppStrings s) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -225,7 +231,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _addSkill(),
                 decoration: InputDecoration(
-                  hintText: 'Новый навык, например Flutter',
+                  hintText: s.newSkillHint,
                   // Серая заливка поля внутри белой карточки.
                   fillColor: Theme.of(context).scaffoldBackgroundColor,
                 ),
@@ -234,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(width: 8),
             IconButton.filled(
               key: const Key('add_skill_button'),
-              tooltip: 'Добавить навык',
+              tooltip: s.addSkill,
               onPressed: _addSkill,
               icon: const Icon(Icons.add),
             ),
@@ -244,9 +250,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildContacts(StudentProfile profile) {
+  Widget _buildContacts(StudentProfile profile, AppStrings s) {
     if (profile.email.isEmpty && profile.telegram.isEmpty) {
-      return const _Hint('Добавьте email или Telegram');
+      return _Hint(s.addContacts);
     }
     return Column(
       children: [

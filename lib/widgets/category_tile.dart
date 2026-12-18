@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'field_style.dart';
+import '../providers/language_provider.dart';
+
+import 'package:provider/provider.dart';
 
 // Плитка категории: квадрат с иконкой и подпись под ним.
 class CategoryTile extends StatelessWidget {
@@ -19,6 +22,7 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Обычная плитка белая с тенью, выбранная — красная.
+    final s = context.watch<LanguageProvider>().strings;
     final background = selected
         ? AppColors.red
         : Theme.of(context).cardTheme.color;
@@ -53,7 +57,7 @@ class CategoryTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              field,
+              s.field(field),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTheme.manrope(selected ? 800 : 600, size: 13),

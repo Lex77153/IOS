@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/internship.dart';
 import '../providers/favorites_provider.dart';
+import '../providers/language_provider.dart';
 import '../screens/details_screen.dart';
 import '../theme/app_theme.dart';
 import 'field_avatar.dart';
@@ -27,6 +28,7 @@ class InternshipCard extends StatelessWidget {
     final isFavorite = context.watch<FavoritesProvider>().isFavorite(
       internship.id,
     );
+    final s = context.watch<LanguageProvider>().strings;
     final grey = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: AppColors.grey, fontSize: 13);
 
@@ -76,7 +78,7 @@ class InternshipCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        'Бесплатно',
+                        s.free,
                         style: AppTheme.manrope(
                           700,
                           size: 12,
@@ -101,7 +103,7 @@ class InternshipCard extends StatelessWidget {
                       radius: 20,
                       backgroundColor: Colors.white,
                       child: IconButton(
-                        tooltip: 'В избранное',
+                        tooltip: s.addToFavorites,
                         padding: EdgeInsets.zero,
                         // read в onPressed: нам нужно только вызвать действие один раз,
                         // подписываться на изменения внутри обработчика не нужно.
@@ -151,9 +153,9 @@ class InternshipCard extends StatelessWidget {
                           color: AppColors.red,
                         ),
                       ),
-                      Text(internship.formatLabel, style: grey),
+                      Text(s.format(internship.format), style: grey),
                       Text(internship.city, style: grey),
-                      Text('${internship.durationWeeks} нед.', style: grey),
+                      Text(s.weeks(internship.durationWeeks), style: grey),
                     ],
                   ),
                 ],

@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../models/account.dart';
 import '../providers/auth_provider.dart';
+import '../providers/language_provider.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/language_selector.dart';
 
 // Экран входа: логин и пароль, а ниже — демо-аккаунты для быстрого выбора.
 class LoginScreen extends StatefulWidget {
@@ -20,7 +22,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   final _passwordFocus = FocusNode();
   bool _hidePassword = true;
-  String? _error; // текст ошибки под полями, null — ошибки нет
+  bool _wrong = false; // true — показываем ошибку под полями
 
   @override
   void dispose() {
@@ -36,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // При успехе AuthProvider сообщит об изменении, и app.dart
     // сам заменит этот экран на главный.
     if (!ok) {
-      setState(() => _error = 'Неверный логин или пароль');
+      setState(() => _wrong = true);
     }
   }
 
@@ -45,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _login.text = account.login;
       _password.clear();
-      _error = null;
+      _wrong = false;
     });
     _passwordFocus.requestFocus();
   }
@@ -53,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final s = context.watch<LanguageProvider>().strings;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -60,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
         body: ListView(
           padding: EdgeInsets.zero,
           children: [
-            _buildHeader(context),
+            _buildHeader(context, s.appTagline),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
@@ -69,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('Вход', style: textTheme.headlineSmall),
+                      Text(s.loginTitle, style: textTheme.headlineSmall),
                       const SizedBox(height: 16),
                       TextField(
                         key: const Key('login_field'),
@@ -77,9 +80,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         onSubmitted: (_) => _passwordFocus.requestFocus(),
-                        decoration: const InputDecoration(
-                          labelText: 'Почта',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: s.email,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -91,13 +94,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: 'Пароль',
+                          labelText: s.password,
                           prefixIcon: const Icon(Icons.lock_outline),
                           // Глазик показывает или скрывает пароль.
                           suffixIcon: IconButton(
                             tooltip: _hidePassword
-                                ? 'Показать пароль'
-                                : 'Скрыть пароль',
+                                ? s.showPassword
+                                : s.hidePassword,
                             onPressed: () =>
                                 setState(() => _hidePassword = !_hidePassword),
                             icon: Icon(
@@ -108,10 +111,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ),
-                      if (_error != null) ...[
+                      if (_wrong) ...[
                         const SizedBox(height: 12),
                         Text(
-                          _error!,
+                          s.wrongLogin,
                           style: AppTheme.manrope(600, color: AppColors.red),
                         ),
                       ],
@@ -119,11 +122,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       FilledButton(
                         key: const Key('login_button'),
                         onPressed: _submit,
-                        child: const Text('Войти'),
+                        child: Text(s.signIn),
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        'Демо-аккаунты',
+                        s.demoAccounts,
                         style: AppTheme.manrope(800, size: 17),
                       ),
                       const SizedBox(height: 8),
@@ -144,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // Красная шапка с логотипом.
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, String tagline) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
@@ -159,10 +162,13 @@ class _LoginScreenState extends State<LoginScreen> {
           Image.asset('assets/icon/logo_white.png', height: 80),
           const SizedBox(height: 16),
           Text(
-            'Бесплатные стажировки для студентов',
+            tagline,
             textAlign: TextAlign.center,
             style: AppTheme.manrope(600, color: Colors.white),
           ),
+          const SizedBox(height: 16),
+          // Язык можно выбрать ещё до входа.
+          const LanguageSelector(onRed: true),
         ],
       ),
     );

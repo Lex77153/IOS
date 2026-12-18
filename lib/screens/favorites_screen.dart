@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/favorites_provider.dart';
+import '../providers/language_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/internship_card.dart';
 
@@ -12,13 +13,14 @@ class FavoritesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch: список обновляется, если убрать стажировку из избранного.
     final items = context.watch<FavoritesProvider>().items;
+    final s = context.watch<LanguageProvider>().strings;
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         centerTitle: false,
         title: Text(
-          'Избранное',
+          s.favoritesTitle,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
@@ -30,8 +32,10 @@ class FavoritesScreen extends StatelessWidget {
               : ListView.builder(
                   padding: const EdgeInsets.only(bottom: 16),
                   itemCount: items.length,
-                  itemBuilder: (context, index) =>
-                      InternshipCard(internship: items[index], heroPrefix: 'fav'),
+                  itemBuilder: (context, index) => InternshipCard(
+                    internship: items[index],
+                    heroPrefix: 'fav',
+                  ),
                 ),
         ),
       ),
@@ -45,6 +49,7 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LanguageProvider>().strings;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -61,12 +66,12 @@ class _EmptyView extends StatelessWidget {
               child: const Icon(Icons.favorite, size: 56, color: AppColors.red),
             ),
             const SizedBox(height: 16),
-            Text('Пока пусто', style: Theme.of(context).textTheme.titleLarge),
+            Text(s.emptyTitle, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            const Text(
-              'Нажмите ♡ на стажировке, чтобы сохранить её',
+            Text(
+              s.emptyText,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.grey),
+              style: const TextStyle(color: AppColors.grey),
             ),
           ],
         ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_strings.dart';
 import '../providers/internship_provider.dart';
+import '../providers/language_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/error_view.dart';
 import '../widgets/internship_card.dart';
@@ -13,32 +15,37 @@ class UniversitiesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<InternshipProvider>();
+    final s = context.watch<LanguageProvider>().strings;
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         centerTitle: false,
         title: Text(
-          'Университеты',
+          s.universitiesTitle,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
-          child: _buildBody(context, provider),
+          child: _buildBody(context, provider, s),
         ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, InternshipProvider provider) {
+  Widget _buildBody(
+    BuildContext context,
+    InternshipProvider provider,
+    AppStrings s,
+  ) {
     if (provider.status == LoadStatus.loading) {
       return const LoadingView();
     }
     if (provider.status == LoadStatus.error) {
       return ErrorView(
-        message: provider.errorMessage ?? 'Ошибка',
+        message: s.apiError(provider.error?.type, provider.error?.statusCode),
         onRetry: () => context.read<InternshipProvider>().load(),
       );
     }
@@ -68,16 +75,14 @@ class UniversitiesScreen extends StatelessWidget {
               ),
               child: const Icon(Icons.school, color: Colors.white),
             ),
-            title: Text(
-              name,
-              style: AppTheme.manrope(800),
-            ),
+            title: Text(name, style: AppTheme.manrope(800)),
             subtitle: Text(
-              'Стажировок: ${provider.countForUniversity(name)}',
+              s.internshipsCount(provider.countForUniversity(name)),
               style: const TextStyle(color: AppColors.grey),
             ),
             children: [
-              for (final item in items) InternshipCard(internship: item, heroPrefix: 'uni'),
+              for (final item in items)
+                InternshipCard(internship: item, heroPrefix: 'uni'),
             ],
           ),
         );

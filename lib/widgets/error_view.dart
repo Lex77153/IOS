@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/language_provider.dart';
 import '../theme/app_theme.dart';
 
 // Состояние 3: ошибка. Кнопка "Повторить" снова запускает загрузку.
@@ -13,6 +15,7 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     // Center + SingleChildScrollView: на маленьком экране содержимое
     // прокручивается и не вызывает переполнения (overflow).
+    final s = context.watch<LanguageProvider>().strings;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -26,7 +29,11 @@ class ErrorView extends StatelessWidget {
                 color: AppColors.redLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.cloud_off, size: 48, color: AppColors.red),
+              child: const Icon(
+                Icons.cloud_off,
+                size: 48,
+                color: AppColors.red,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -39,7 +46,7 @@ class ErrorView extends StatelessWidget {
               key: const Key('retry_button'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Повторить'),
+              label: Text(s.retry),
             ),
           ],
         ),

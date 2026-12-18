@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/internship_provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_theme.dart';
@@ -36,6 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final provider = context.watch<InternshipProvider>();
     final isDark = context.watch<ThemeProvider>().isDark;
     final isSuccess = provider.status == LoadStatus.success;
+    // watch: при смене языка экран перестраивается с новыми текстами.
+    final s = context.watch<LanguageProvider>().strings;
 
     // Светлые иконки строки состояния поверх красного блока.
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -66,15 +69,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             _buildHeader(context, isDark),
                             if (isSuccess) ...[
-                              const SectionHeader(title: 'Категории'),
+                              SectionHeader(title: s.categories),
                               _buildCategories(context, provider),
-                              const SectionHeader(title: 'Популярные'),
+                              SectionHeader(title: s.popular),
                               _buildCarousel(provider),
                             ],
                             const SizedBox(height: 16),
                             _buildFormatChips(context, provider),
                             SectionHeader(
-                              title: 'Все стажировки',
+                              title: s.allInternships,
                               trailing: isSuccess
                                   ? Text(
                                       '${provider.visibleInternships.length}',
@@ -106,9 +109,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final textTheme = Theme.of(context).textTheme;
     // watch: приветствие обновится, как только в профиле появится имя.
     final name = context.watch<ProfileProvider>().profile.name;
+    final s = context.watch<LanguageProvider>().strings;
     final greeting = name.isEmpty
-        ? 'Привет, студент!'
-        : 'Привет, ${name.split(' ').first}!';
+        ? s.helloStudent
+        : s.hello(name.split(' ').first);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       decoration: AppTheme.headerDecoration,
@@ -128,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Найди стажировку мечты',
+                      s.homeTitle,
                       style: textTheme.headlineMedium?.copyWith(
                         color: Colors.white,
                       ),
@@ -139,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 12),
               IconButton(
                 key: const Key('theme_button'),
-                tooltip: 'Сменить тему',
+                tooltip: s.changeTheme,
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.white.withValues(alpha: 0.2),
                   foregroundColor: Colors.white,
@@ -159,6 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Белая «таблетка» поиска на красном фоне.
   Widget _buildSearch(BuildContext context) {
+    final s = context.watch<LanguageProvider>().strings;
     return TextField(
       key: const Key('search_field'),
       // Цвет задан явно: в тёмной теме поле остаётся белым, текст должен быть тёмным.
@@ -166,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: InputDecoration(
         fillColor: Colors.white,
         prefixIcon: const Icon(Icons.search, color: AppColors.red),
-        hintText: 'Профессия, компания, город',
+        hintText: s.searchHint,
         hintStyle: AppTheme.manrope(500, color: AppColors.grey),
         // Большой радиус делает поле «таблеткой».
         border: OutlineInputBorder(
@@ -211,15 +216,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildFormatChips(BuildContext context, InternshipProvider provider) {
+    final s = context.watch<LanguageProvider>().strings;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          _formatChip(context, provider, 'Все', null),
-          _formatChip(context, provider, 'Онлайн', 'online'),
-          _formatChip(context, provider, 'Офлайн', 'offline'),
-          _formatChip(context, provider, 'Гибрид', 'hybrid'),
+          _formatChip(context, provider, s.allFormats, null),
+          for (final format in ['online', 'offline', 'hybrid'])
+            _formatChip(context, provider, s.format(format), format),
         ],
       ),
     );
@@ -249,6 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Три состояния экрана: Loading -> Success -> Error.
   List<Widget> _buildBody(BuildContext context, InternshipProvider provider) {
+    final s = context.watch<LanguageProvider>().strings;
     switch (provider.status) {
       case LoadStatus.loading:
         return const [
@@ -259,7 +265,10 @@ class _HomeScreenState extends State<HomeScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: ErrorView(
-              message: provider.errorMessage ?? 'Ошибка',
+              message: s.apiError(
+                provider.error?.type,
+                provider.error?.statusCode,
+              ),
               // Retry: повторно вызываем загрузку, статус снова станет loading.
               onRetry: () => context.read<InternshipProvider>().load(),
             ),
@@ -268,11 +277,11 @@ class _HomeScreenState extends State<HomeScreen> {
       case LoadStatus.success:
         final items = provider.visibleInternships;
         if (items.isEmpty) {
-          return const [
+          return [
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: Text('Ничего не найдено')),
+                padding: const EdgeInsets.all(32),
+                child: Center(child: Text(s.nothingFound)),
               ),
             ),
           ];

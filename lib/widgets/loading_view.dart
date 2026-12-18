@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/language_provider.dart';
 import '../theme/app_theme.dart';
 
 // Состояние 1: загрузка.
@@ -8,6 +10,7 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LanguageProvider>().strings;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -16,7 +19,7 @@ class LoadingView extends StatelessWidget {
           children: [
             const CircularProgressIndicator(color: AppColors.red),
             const SizedBox(height: 16),
-            Text('Загружаем стажировки...', style: AppTheme.manrope(700)),
+            Text(s.loading, style: AppTheme.manrope(700)),
           ],
         ),
       ),

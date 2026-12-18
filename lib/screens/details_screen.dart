@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/internship.dart';
 import '../providers/favorites_provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/profile_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/field_avatar.dart';
@@ -27,6 +28,7 @@ class DetailsScreen extends StatelessWidget {
     const color = AppColors.red;
     final background = Theme.of(context).scaffoldBackgroundColor;
     final textTheme = Theme.of(context).textTheme;
+    final s = context.watch<LanguageProvider>().strings;
 
     return Scaffold(
       body: CustomScrollView(
@@ -41,7 +43,7 @@ class DetailsScreen extends StatelessWidget {
                 backgroundColor: Colors.white,
                 child: IconButton(
                   key: const Key('details_favorite_button'),
-                  tooltip: 'В избранное',
+                  tooltip: s.addToFavorites,
                   // read: разовое действие. Провайдер общий, поэтому значок
                   // на главном экране обновится сразу.
                   onPressed: () =>
@@ -108,15 +110,15 @@ class DetailsScreen extends StatelessWidget {
                             Expanded(
                               child: _InfoTile(
                                 icon: Icons.public,
-                                label: 'Формат',
-                                value: internship.formatLabel,
+                                label: s.formatLabel,
+                                value: s.format(internship.format),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: _InfoTile(
                                 icon: Icons.location_city,
-                                label: 'Город',
+                                label: s.city,
                                 value: internship.city,
                               ),
                             ),
@@ -128,15 +130,15 @@ class DetailsScreen extends StatelessWidget {
                             Expanded(
                               child: _InfoTile(
                                 icon: Icons.schedule,
-                                label: 'Длительность',
-                                value: '${internship.durationWeeks} нед.',
+                                label: s.duration,
+                                value: s.weeks(internship.durationWeeks),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: _InfoTile(
                                 icon: Icons.people,
-                                label: 'Мест',
+                                label: s.spots,
                                 value: '${internship.spots}',
                               ),
                             ),
@@ -155,19 +157,19 @@ class DetailsScreen extends StatelessWidget {
                               icon: Icons.star,
                               text: '${internship.rating}',
                             ),
-                            const _Pill(
+                            _Pill(
                               icon: Icons.check_circle,
-                              text: 'Бесплатная стажировка',
+                              text: s.freeInternship,
                               highlighted: true,
                             ),
                           ],
                         ),
                         const SizedBox(height: 24),
-                        Text('Описание', style: textTheme.titleLarge),
+                        Text(s.description, style: textTheme.titleLarge),
                         const SizedBox(height: 8),
                         Text(internship.description),
                         const SizedBox(height: 24),
-                        Text('Навыки', style: textTheme.titleLarge),
+                        Text(s.skills, style: textTheme.titleLarge),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -179,7 +181,7 @@ class DetailsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          'Дедлайн: ${internship.deadline}',
+                          s.deadline(internship.deadline),
                           style: textTheme.titleMedium,
                         ),
                       ],
@@ -204,7 +206,7 @@ class DetailsScreen extends StatelessWidget {
                 child: FilledButton(
                   key: const Key('apply_button'),
                   onPressed: () => _showApplyDialog(context),
-                  child: const Text('Откликнуться'),
+                  child: Text(s.apply),
                 ),
               ),
             ),
@@ -219,15 +221,16 @@ class DetailsScreen extends StatelessWidget {
     // read в обработчике: берём профиль один раз, подписка не нужна.
     final profile = context.read<ProfileProvider>().profile;
     final hasProfile = !profile.isEmpty;
+    final s = context.read<LanguageProvider>().strings;
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(hasProfile ? 'Заявка отправлена' : 'Заполните профиль'),
+        title: Text(hasProfile ? s.applicationSent : s.fillProfileTitle),
         content: Text(
           hasProfile
-              ? '${profile.name}, университет ${internship.university} свяжется с вами.'
-              : 'Чтобы откликнуться, добавьте имя во вкладке «Профиль».',
+              ? s.applicationText(profile.name, internship.university)
+              : s.fillProfileText,
         ),
         actions: [
           TextButton(

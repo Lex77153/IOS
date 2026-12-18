@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/language_provider.dart';
 import '../providers/profile_provider.dart';
 
 // Форма редактирования профиля с проверкой полей.
@@ -60,16 +61,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       email: _email.text.trim(),
       telegram: _telegram.text.trim(),
     );
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Профиль сохранён')));
+    final s = context.read<LanguageProvider>().strings;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.profileSaved)));
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LanguageProvider>().strings;
     return Scaffold(
-      appBar: AppBar(title: const Text('Редактирование')),
+      appBar: AppBar(title: Text(s.editTitle)),
       // Align сверху: форма начинается под заголовком и не прыгает,
       // когда появляется клавиатура.
       body: Align(
@@ -86,25 +88,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     key: const Key('name_field'),
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Имя'),
+                    decoration: InputDecoration(labelText: s.name),
                     // null означает «ошибок нет», строка — текст ошибки.
-                    validator: (value) => (value == null || value.trim().isEmpty)
-                        ? 'Введите имя'
+                    validator: (value) =>
+                        (value == null || value.trim().isEmpty)
+                        ? s.enterName
                         : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     key: const Key('university_field'),
                     controller: _university,
-                    decoration: const InputDecoration(labelText: 'Университет'),
+                    decoration: InputDecoration(labelText: s.university),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     key: const Key('course_field'),
                     controller: _course,
-                    decoration: const InputDecoration(
-                      labelText: 'Курс',
-                      hintText: '3 курс',
+                    decoration: InputDecoration(
+                      labelText: s.course,
+                      hintText: s.courseHint,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -112,7 +115,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     key: const Key('about_field'),
                     controller: _about,
                     maxLines: 4,
-                    decoration: const InputDecoration(labelText: 'О себе'),
+                    decoration: InputDecoration(labelText: s.about),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -124,7 +127,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     validator: (value) {
                       final text = value?.trim() ?? '';
                       if (text.isEmpty || text.contains('@')) return null;
-                      return 'Неверный email';
+                      return s.wrongEmail;
                     },
                   ),
                   const SizedBox(height: 12),
@@ -139,7 +142,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: FilledButton(
                       key: const Key('save_profile_button'),
                       onPressed: _save,
-                      child: const Text('Сохранить'),
+                      child: Text(s.save),
                     ),
                   ),
                 ],
