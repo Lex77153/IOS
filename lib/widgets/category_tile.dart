@@ -18,10 +18,10 @@ class CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Обычная плитка белая с тенью, выбранная — красная.
     final background = selected
         ? AppColors.red
-        : (isDark ? AppColors.darkSurface : AppColors.redLight);
+        : Theme.of(context).cardTheme.color;
 
     return SizedBox(
       width: 84,
@@ -37,11 +37,18 @@ class CategoryTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: background,
                 borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Icon(
                 iconForField(field),
                 size: 32,
-                color: selected ? Colors.white : colorForField(field),
+                color: selected ? Colors.white : AppColors.red,
               ),
             ),
             const SizedBox(height: 6),

@@ -7,10 +7,12 @@ class AppColors {
   static const redLight = Color(0xFFFFE8EB);
   static const black = Color(0xFF1A1A1A);
   static const grey = Color(0xFF8A8A8E);
-  static const surface = Color(0xFFF4F4F6);
+  // Серый фон экранов: на нём белые карточки выглядят объёмно.
+  static const background = Color(0xFFF2F2F5);
   static const white = Colors.white;
   static const darkBackground = Color(0xFF121214);
-  static const darkSurface = Color(0xFF1E1E22);
+  static const darkSurface = Color(0xFF1E1E22); // карточки
+  static const darkFill = Color(0xFF2A2A2F); // поля, чипы, плитки
 }
 
 // Светлая и тёмная темы собираются одним методом, отличаются только цвета.
@@ -46,8 +48,12 @@ class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final background = isDark ? AppColors.darkBackground : AppColors.white;
-    final surface = isDark ? AppColors.darkSurface : AppColors.surface;
+    final background =
+        isDark ? AppColors.darkBackground : AppColors.background;
+    // Карточки: белые на сером фоне; в тёмной теме чуть светлее фона.
+    final card = isDark ? AppColors.darkSurface : AppColors.white;
+    // Поля ввода, чипы: белые на сером фоне.
+    final fill = isDark ? AppColors.darkFill : AppColors.white;
 
     final base = ThemeData(
       useMaterial3: true,
@@ -73,8 +79,11 @@ class AppTheme {
         )?.copyWith(color: base.colorScheme.onSurface),
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
-        color: surface,
+        // Белая карточка с мягкой тенью (в тёмной теме тень почти не видна).
+        elevation: 3,
+        shadowColor: Colors.black.withValues(alpha: 0.08),
+        surfaceTintColor: Colors.transparent,
+        color: card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -91,7 +100,7 @@ class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         side: BorderSide.none,
-        backgroundColor: surface,
+        backgroundColor: fill,
         selectedColor: AppColors.red,
         labelStyle: manrope(600, color: base.colorScheme.onSurface),
         secondaryLabelStyle: manrope(600, color: AppColors.white),
@@ -99,7 +108,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surface,
+        fillColor: fill,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -107,7 +116,7 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
-        backgroundColor: background,
+        backgroundColor: card,
         indicatorColor: isDark
             ? AppColors.red.withValues(alpha: 0.4)
             : AppColors.redLight,

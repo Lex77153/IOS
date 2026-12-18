@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/internship_provider.dart';
@@ -35,7 +36,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = context.watch<ThemeProvider>().isDark;
     final isSuccess = provider.status == LoadStatus.success;
 
-    return SafeArea(
+    // Светлые иконки строки состояния поверх красного блока.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
       child: Center(
         child: ConstrainedBox(
           // На широких экранах содержимое не растягивается больше 720.
@@ -52,7 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHeader(context, isDark),
-                      _buildSearch(context),
                       if (isSuccess) ...[
                         const SectionHeader(title: 'Категории'),
                         _buildCategories(context, provider),
@@ -66,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         trailing: isSuccess
                             ? Text(
                                 '${provider.visibleInternships.length}',
-                                style: const TextStyle(color: AppColors.grey),
+                                style: AppTheme.manrope(600, color: AppColors.grey),
                               )
                             : null,
                       ),
@@ -83,65 +85,93 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Красный градиентный блок: уходит под строку состояния, снизу скруглён.
   Widget _buildHeader(BuildContext context, bool isDark) {
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: Row(
+    final topInset = MediaQuery.paddingOf(context).top;
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 24),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.red, AppColors.redDark],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Привет, студент!',
-                    style: TextStyle(color: AppColors.grey)),
-                const SizedBox(height: 4),
-                Text('Найди стажировку мечты', style: textTheme.headlineMedium),
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Привет, студент!',
+                      style: AppTheme.manrope(600, color: Colors.white70),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Найди стажировку мечты',
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              IconButton(
+                key: const Key('theme_button'),
+                tooltip: 'Сменить тему',
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  foregroundColor: Colors.white,
+                ),
+                icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+                // read в onPressed: только вызываем действие, подписка не нужна.
+                onPressed: () => context.read<ThemeProvider>().toggleTheme(),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          IconButton(
-            key: const Key('theme_button'),
-            tooltip: 'Сменить тему',
-            style: IconButton.styleFrom(
-              backgroundColor: Theme.of(context).cardTheme.color,
-            ),
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            // read в onPressed: только вызываем действие, подписка не нужна.
-            onPressed: () => context.read<ThemeProvider>().toggleTheme(),
-          ),
+          const SizedBox(height: 20),
+          _buildSearch(context),
         ],
       ),
     );
   }
 
+  // Белая «таблетка» поиска на красном фоне.
   Widget _buildSearch(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: TextField(
-        key: const Key('search_field'),
-        decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
-          hintText: 'Профессия, компания, город',
-          // Большой радиус делает поле «таблеткой».
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide.none,
-          ),
+    return TextField(
+      key: const Key('search_field'),
+      // Цвет задан явно: в тёмной теме поле остаётся белым, текст должен быть тёмным.
+      style: AppTheme.manrope(600, color: AppColors.black),
+      decoration: InputDecoration(
+        fillColor: Colors.white,
+        prefixIcon: const Icon(Icons.search, color: AppColors.red),
+        hintText: 'Профессия, компания, город',
+        hintStyle: AppTheme.manrope(500, color: AppColors.grey),
+        // Большой радиус делает поле «таблеткой».
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide.none,
         ),
-        onChanged: (text) => context.read<InternshipProvider>().setQuery(text),
       ),
+      onChanged: (text) => context.read<InternshipProvider>().setQuery(text),
     );
   }
 
   Widget _buildCategories(BuildContext context, InternshipProvider provider) {
     final fields = provider.fields;
     return SizedBox(
-      height: 112,
+      height: 124,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         itemCount: fields.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) => CategoryTile(
