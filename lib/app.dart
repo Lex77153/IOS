@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/theme_provider.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 class InternHubApp extends StatelessWidget {
   const InternHubApp({super.key});
@@ -15,17 +16,8 @@ class InternHubApp extends StatelessWidget {
     return MaterialApp(
       title: 'InternHub',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       home: const HomeScreen(),
     );
