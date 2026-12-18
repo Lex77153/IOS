@@ -8,9 +8,13 @@
 |---|---|---|
 | ![Главный экран](docs/screenshots/home_light.png) | ![Тёмная тема](docs/screenshots/home_dark.png) | ![Стажировка](docs/screenshots/details.png) |
 
-| Университеты-партнёры | Избранное | Нет интернета |
+| Профиль | Редактирование профиля | Университеты-партнёры |
 |---|---|---|
-| ![Университеты](docs/screenshots/universities.png) | ![Избранное](docs/screenshots/favorites.png) | ![Ошибка](docs/screenshots/error.png) |
+| ![Профиль](docs/screenshots/profile.png) | ![Редактирование](docs/screenshots/edit_profile.png) | ![Университеты](docs/screenshots/universities.png) |
+
+| Избранное | Нет интернета |
+|---|---|
+| ![Избранное](docs/screenshots/favorites.png) | ![Ошибка](docs/screenshots/error.png) |
 
 ## Дизайн
 
