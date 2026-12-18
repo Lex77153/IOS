@@ -49,14 +49,18 @@ lib/
 │   ├── favorites_provider.dart  # избранное
 │   └── theme_provider.dart      # тема
 ├── screens/
-│   ├── home_screen.dart
+│   ├── main_screen.dart        # нижнее меню и вкладки
+│   ├── home_screen.dart        # категории, карусель, список
 │   ├── details_screen.dart
 │   ├── favorites_screen.dart
 │   └── universities_screen.dart
 └── widgets/
-    ├── internship_card.dart
-    ├── field_avatar.dart
-    ├── favorites_badge_button.dart
+    ├── internship_card.dart    # карточка стажировки
+    ├── featured_card.dart      # карточка карусели
+    ├── category_tile.dart      # плитка категории
+    ├── section_header.dart
+    ├── field_avatar.dart       # иконка сферы (Hero)
+    ├── field_style.dart        # иконка и цвет для каждой сферы
     ├── loading_view.dart
     └── error_view.dart
 api/
