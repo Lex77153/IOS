@@ -82,7 +82,7 @@ Future<void> pumpApp(
           create: (_) => InternshipProvider(ApiService(client: client))..load(),
         ),
       ],
-      child: const InternHubApp(),
+      child: const NewExpApp(),
     ),
   );
 }

@@ -5,8 +5,8 @@ import 'providers/theme_provider.dart';
 import 'screens/main_screen.dart';
 import 'theme/app_theme.dart';
 
-class InternHubApp extends StatelessWidget {
-  const InternHubApp({super.key});
+class NewExpApp extends StatelessWidget {
+  const NewExpApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class InternHubApp extends StatelessWidget {
     final themeMode = context.watch<ThemeProvider>().themeMode;
 
     return MaterialApp(
-      title: 'InternHub',
+      title: 'New EXP',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

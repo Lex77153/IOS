@@ -25,7 +25,7 @@ Future<void> main() async {
         // ..load() сразу запускает загрузку списка с сервера.
         ChangeNotifierProvider(create: (_) => InternshipProvider(ApiService())..load()),
       ],
-      child: const InternHubApp(),
+      child: const NewExpApp(),
     ),
   );
 }

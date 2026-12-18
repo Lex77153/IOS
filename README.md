@@ -1,4 +1,6 @@
-# InternHub
+# New EXP
+
+<p align="center"><img src="assets/icon/app_icon.png" width="160" alt="Логотип New EXP"></p>
 
 Мобильное приложение на Flutter для студентов: поиск **бесплатных стажировок**, которые проводятся вместе с университетами-партнёрами. Помогает набраться опыта для будущей карьеры.
 
@@ -19,6 +21,8 @@
 ## Дизайн
 
 Цвета университета Нархоз: красный `#D6001C`, белый и светло-серый фон `#F2F2F5`. Красная градиентная шапка с закруглёнными углами, белые карточки с мягкой тенью, плитки категорий, карусель популярных стажировок и нижнее меню. Заголовки набраны шрифтом **Unbounded**, основной текст — **Manrope** (файлы лежат в `assets/fonts`). Все цвета и стили собраны в одном файле `lib/theme/app_theme.dart`.
+
+**Логотип и иконка.** Логотип New EXP я нарисовал сам в фоторедакторе. Из него собраны иконка приложения (пакет `flutter_launcher_icons`) и экран загрузки при запуске — красный фон с логотипом (пакет `flutter_native_splash`). Исходные картинки лежат в `assets/icon`.
 
 ## Возможности
 
@@ -69,10 +73,11 @@ lib/
     ├── category_tile.dart      # плитка категории
     ├── section_header.dart
     ├── field_avatar.dart       # иконка сферы (Hero)
-    ├── field_style.dart        # иконка и цвет для каждой сферы
+    ├── field_style.dart        # иконка сферы и общий красный градиент
     ├── loading_view.dart
     └── error_view.dart
 assets/
+├── icon/                  # логотип: иконка приложения и экран загрузки
 └── fonts/                 # шрифты Unbounded и Manrope (лицензия OFL)
 api/
 └── internships.json       # данные, которые отдаёт REST API
@@ -95,6 +100,8 @@ test/                      # unit- и widget-тесты
 | [http](https://pub.dev/packages/http) | запросы к REST API |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) | сохранение темы и избранного на диск |
 | flutter_test, flutter_lints | тесты и проверка стиля кода |
+| [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons) | иконка приложения для Android и iOS |
+| [flutter_native_splash](https://pub.dev/packages/flutter_native_splash) | экран загрузки с логотипом |
 | Unbounded, Manrope (в `assets/fonts`) | шрифты заголовков и основного текста, лицензия SIL OFL |
 
 ## Запуск
