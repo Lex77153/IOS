@@ -16,8 +16,14 @@ import 'package:ios/services/storage_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Map<String, dynamic> item(int id, String title, String university,
-    String format, String field, num rating) {
+Map<String, dynamic> item(
+  int id,
+  String title,
+  String university,
+  String format,
+  String field,
+  num rating,
+) {
   return {
     'id': id,
     'title': title,
@@ -73,11 +79,35 @@ Future<void> pumpApp(
         ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
         ChangeNotifierProvider(create: (_) => ProfileProvider(storage)),
         ChangeNotifierProvider(
-            create: (_) => InternshipProvider(ApiService(client: client))..load()),
+          create: (_) => InternshipProvider(ApiService(client: client))..load(),
+        ),
       ],
       child: const InternHubApp(),
     ),
   );
+}
+
+// Вкладка профиля с навыком и экран редактирования: проверяем overflow.
+Future<void> visitProfile(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('profile_button')));
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+
+  await tester.enterText(find.byKey(const Key('skill_field')), 'Dart');
+  await tester.tap(find.byKey(const Key('add_skill_button')));
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+
+  await tester.ensureVisible(find.byKey(const Key('edit_profile_button')));
+  await tester.tap(find.byKey(const Key('edit_profile_button')));
+  await tester.pumpAndSettle();
+  expect(find.byKey(const Key('save_profile_button')), findsOneWidget);
+  expect(tester.takeException(), isNull);
+
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Главная'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -131,9 +161,13 @@ void main() {
     expect(find.text('1'), findsNothing);
   });
 
-  testWidgets('экран деталей и диалог отклика', (tester) async {
+  testWidgets('экран деталей и диалог отклика с профилем', (tester) async {
     await pumpApp(tester, okClient());
     await tester.pumpAndSettle();
+    tester
+        .element(find.byType(HomeScreen))
+        .read<ProfileProvider>()
+        .updateInfo(name: 'Айдар');
 
     await tester.tap(cardText('UX дизайнер'));
     await tester.pumpAndSettle();
@@ -143,7 +177,116 @@ void main() {
     await tester.tap(find.byKey(const Key('apply_button')));
     await tester.pumpAndSettle();
     expect(find.text('Заявка отправлена'), findsOneWidget);
-    expect(find.text('Университет КБТУ свяжется с вами.'), findsOneWidget);
+    expect(
+      find.text('Айдар, университет КБТУ свяжется с вами.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('отклик без профиля просит заполнить профиль', (tester) async {
+    await pumpApp(tester, okClient());
+    await tester.pumpAndSettle();
+
+    await tester.tap(cardText('UX дизайнер'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('apply_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Заполните профиль'), findsOneWidget);
+    expect(find.text('Заявка отправлена'), findsNothing);
+  });
+
+  testWidgets('профиль: добавление навыка и дубликат', (tester) async {
+    await pumpApp(tester, okClient());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ваш профиль'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('skill_field')), 'Flutter');
+    await tester.tap(find.byKey(const Key('add_skill_button')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(InputChip, 'Flutter'), findsOneWidget);
+
+    // Тот же навык в другом регистре не добавляется.
+    await tester.enterText(find.byKey(const Key('skill_field')), 'flutter');
+    await tester.tap(find.byKey(const Key('add_skill_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Такой навык уже есть'), findsOneWidget);
+    expect(find.byType(InputChip), findsOneWidget);
+
+    // Удаление навыка крестиком на чипе.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(InputChip),
+        matching: find.byIcon(Icons.clear),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(InputChip), findsNothing);
+  });
+
+  testWidgets('редактирование профиля: проверка и сохранение', (tester) async {
+    await pumpApp(tester, okClient());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit_profile_button')));
+    await tester.pumpAndSettle();
+
+    // Пустое имя: показывается ошибка, экран не закрывается.
+    await tester.tap(find.byKey(const Key('save_profile_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Введите имя'), findsOneWidget);
+
+    // Email без @ тоже не проходит проверку.
+    await tester.enterText(find.byKey(const Key('name_field')), 'Айдар');
+    await tester.enterText(find.byKey(const Key('email_field')), 'abc');
+    await tester.tap(find.byKey(const Key('save_profile_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Неверный email'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('email_field')),
+      'a@sdu.edu.kz',
+    );
+    await tester.tap(find.byKey(const Key('save_profile_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Профиль сохранён'), findsOneWidget);
+    expect(find.byKey(const Key('save_profile_button')), findsNothing);
+    expect(find.text('Айдар'), findsOneWidget);
+    expect(find.text('a@sdu.edu.kz'), findsOneWidget);
+
+    await tester.tap(find.text('Главная'));
+    await tester.pumpAndSettle();
+    expect(find.text('Привет, Айдар!'), findsOneWidget);
+  });
+
+  testWidgets('подходящие по навыкам стажировки появляются в профиле', (
+    tester,
+  ) async {
+    await pumpApp(tester, okClient());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile_button')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Добавьте навыки, и мы подберём стажировки'),
+      findsOneWidget,
+    );
+    expect(find.byType(InternshipCard), findsNothing);
+
+    // В тестовых данных у всех стажировок есть навык Dart.
+    await tester.enterText(find.byKey(const Key('skill_field')), 'dart');
+    await tester.tap(find.byKey(const Key('add_skill_button')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Добавьте навыки, и мы подберём стажировки'),
+      findsNothing,
+    );
+    expect(cardText('Flutter-разработчик'), findsOneWidget);
+    expect(cardText('UX дизайнер'), findsOneWidget);
   });
 
   testWidgets('вкладка избранного: пусто, затем карточка', (tester) async {
@@ -230,8 +373,7 @@ void main() {
     await tester.tap(find.byKey(const Key('favorites_button')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Главная'));
-    await tester.pumpAndSettle();
+    await visitProfile(tester);
 
     await tester.ensureVisible(find.text('Flutter-разработчик').first);
     await tester.pumpAndSettle();
@@ -245,6 +387,7 @@ void main() {
     await pumpApp(tester, okClient(), size: const Size(1280, 800));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await visitProfile(tester);
 
     await tester.ensureVisible(find.text('Flutter-разработчик').first);
     await tester.pumpAndSettle();
