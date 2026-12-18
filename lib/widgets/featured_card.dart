@@ -24,7 +24,10 @@ class FeaturedCard extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => DetailsScreen(internship: internship),
+                  builder: (_) => DetailsScreen(
+                    internship: internship,
+                    heroTag: 'featured-${internship.id}',
+                  ),
                 ),
               );
             },

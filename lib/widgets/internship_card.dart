@@ -11,8 +11,15 @@ import 'field_style.dart';
 // Вертикальная карточка: цветной баннер сверху, текст снизу.
 class InternshipCard extends StatelessWidget {
   final Internship internship;
+  // Вкладки живут одновременно, поэтому у каждой свой префикс: теги Hero
+  // на одном экране не должны повторяться.
+  final String heroPrefix;
 
-  const InternshipCard({super.key, required this.internship});
+  const InternshipCard({
+    super.key,
+    required this.internship,
+    this.heroPrefix = 'home',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +38,10 @@ class InternshipCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => DetailsScreen(internship: internship),
+              builder: (_) => DetailsScreen(
+                internship: internship,
+                heroTag: '$heroPrefix-${internship.id}',
+              ),
             ),
           );
         },
@@ -78,7 +88,11 @@ class InternshipCard extends StatelessWidget {
                   Positioned(
                     left: 12,
                     bottom: 12,
-                    child: FieldAvatar(internship: internship, size: 44),
+                    child: FieldAvatar(
+                      internship: internship,
+                      heroTag: '$heroPrefix-${internship.id}',
+                      size: 44,
+                    ),
                   ),
                   Positioned(
                     right: 8,

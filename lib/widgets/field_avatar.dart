@@ -7,14 +7,20 @@ import 'field_style.dart';
 class FieldAvatar extends StatelessWidget {
   final Internship internship;
   final double size;
+  final String heroTag;
 
-  const FieldAvatar({super.key, required this.internship, this.size = 48});
+  const FieldAvatar({
+    super.key,
+    required this.internship,
+    required this.heroTag,
+    this.size = 48,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Одинаковый tag на списке и на экране деталей даёт анимацию Hero.
+    // Одинаковый tag на карточке и на экране деталей даёт анимацию Hero.
     return Hero(
-      tag: 'internship-${internship.id}',
+      tag: heroTag,
       child: Container(
         width: size,
         height: size,

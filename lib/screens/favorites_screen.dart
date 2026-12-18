@@ -31,7 +31,7 @@ class FavoritesScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 16),
                   itemCount: items.length,
                   itemBuilder: (context, index) =>
-                      InternshipCard(internship: items[index]),
+                      InternshipCard(internship: items[index], heroPrefix: 'fav'),
                 ),
         ),
       ),

@@ -77,7 +77,7 @@ class UniversitiesScreen extends StatelessWidget {
               style: const TextStyle(color: AppColors.grey),
             ),
             children: [
-              for (final item in items) InternshipCard(internship: item),
+              for (final item in items) InternshipCard(internship: item, heroPrefix: 'uni'),
             ],
           ),
         );

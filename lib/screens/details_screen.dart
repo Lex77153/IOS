@@ -9,8 +9,13 @@ import '../widgets/field_style.dart';
 
 class DetailsScreen extends StatelessWidget {
   final Internship internship;
+  final String heroTag;
 
-  const DetailsScreen({super.key, required this.internship});
+  const DetailsScreen({
+    super.key,
+    required this.internship,
+    required this.heroTag,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +60,11 @@ class DetailsScreen extends StatelessWidget {
                   ),
                 ),
                 child: Center(
-                  child: FieldAvatar(internship: internship, size: 96),
+                  child: FieldAvatar(
+                    internship: internship,
+                    heroTag: heroTag,
+                    size: 96,
+                  ),
                 ),
               ),
             ),
