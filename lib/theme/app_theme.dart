@@ -18,10 +18,12 @@ class AppColors {
 // Светлая и тёмная темы собираются одним методом, отличаются только цвета.
 class AppTheme {
   // Красный градиентный блок с закруглёнными нижними углами (шапка экранов).
+  // Градиент сверху вниз: верх шапки совпадает с красной полосой
+  // под строкой состояния, поэтому стыка не видно.
   static const headerDecoration = BoxDecoration(
     gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
       colors: [AppColors.red, AppColors.redDark],
     ),
     borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),

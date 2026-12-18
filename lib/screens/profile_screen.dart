@@ -35,9 +35,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (added) {
       _skillController.clear();
     } else if (text.trim().isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Такой навык уже есть')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Такой навык уже есть')));
     }
   }
 
@@ -55,54 +54,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: EdgeInsets.zero,
+          child: Column(
             children: [
-              _buildHeader(context),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: FilledButton.icon(
-                  key: const Key('edit_profile_button'),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const EditProfileScreen(),
+              // Красная полоса под строкой состояния (как на главной).
+              Container(
+                height: MediaQuery.paddingOf(context).top,
+                color: AppColors.red,
+              ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    _buildHeader(context),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FilledButton.icon(
+                        key: const Key('edit_profile_button'),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const EditProfileScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit),
+                        label: const Text('Редактировать профиль'),
+                      ),
                     ),
-                  ),
-                  icon: const Icon(Icons.edit),
-                  label: const Text('Редактировать профиль'),
+                    _InfoCard(
+                      title: 'О себе',
+                      child: profile.about.isEmpty
+                          ? const _Hint('Расскажите о себе')
+                          : Text(profile.about),
+                    ),
+                    _InfoCard(
+                      title: 'Навыки',
+                      child: _buildSkills(context, profile.skills),
+                    ),
+                    _InfoCard(
+                      title: 'Контакты',
+                      child: _buildContacts(profile),
+                    ),
+                    SectionHeader(
+                      title: 'Подходят по навыкам',
+                      trailing: profile.skills.isEmpty
+                          ? null
+                          : Text(
+                              '${matching.length}',
+                              style: AppTheme.manrope(
+                                600,
+                                color: AppColors.grey,
+                              ),
+                            ),
+                    ),
+                    if (profile.skills.isEmpty)
+                      const _InfoCard(
+                        title: null,
+                        child: _Hint(
+                          'Добавьте навыки, и мы подберём стажировки',
+                        ),
+                      )
+                    else
+                      for (final item in matching)
+                        InternshipCard(internship: item, heroPrefix: 'profile'),
+                    const SizedBox(height: 24),
+                  ],
                 ),
               ),
-              _InfoCard(
-                title: 'О себе',
-                child: profile.about.isEmpty
-                    ? const _Hint('Расскажите о себе')
-                    : Text(profile.about),
-              ),
-              _InfoCard(
-                title: 'Навыки',
-                child: _buildSkills(context, profile.skills),
-              ),
-              _InfoCard(title: 'Контакты', child: _buildContacts(profile)),
-              SectionHeader(
-                title: 'Подходят по навыкам',
-                trailing: profile.skills.isEmpty
-                    ? null
-                    : Text(
-                        '${matching.length}',
-                        style: AppTheme.manrope(600, color: AppColors.grey),
-                      ),
-              ),
-              if (profile.skills.isEmpty)
-                const _InfoCard(
-                  title: null,
-                  child: _Hint('Добавьте навыки, и мы подберём стажировки'),
-                )
-              else
-                for (final item in matching)
-                  InternshipCard(internship: item, heroPrefix: 'profile'),
-              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -122,12 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        16,
-        MediaQuery.paddingOf(context).top + 24,
-        16,
-        28,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
       decoration: AppTheme.headerDecoration,
       child: Column(
         children: [

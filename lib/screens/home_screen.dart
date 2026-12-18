@@ -44,57 +44,73 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ConstrainedBox(
           // На широких экранах содержимое не растягивается больше 720.
           constraints: const BoxConstraints(maxWidth: 720),
-          // Pull-to-Refresh: потянуть экран вниз - перезагрузить данные.
-          // AlwaysScrollableScrollPhysics нужен, чтобы жест работал и на коротком списке.
-          child: RefreshIndicator(
-            onRefresh: () => context.read<InternshipProvider>().load(),
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(context, isDark),
-                      if (isSuccess) ...[
-                        const SectionHeader(title: 'Категории'),
-                        _buildCategories(context, provider),
-                        const SectionHeader(title: 'Популярные'),
-                        _buildCarousel(provider),
-                      ],
-                      const SizedBox(height: 16),
-                      _buildFormatChips(context, provider),
-                      SectionHeader(
-                        title: 'Все стажировки',
-                        trailing: isSuccess
-                            ? Text(
-                                '${provider.visibleInternships.length}',
-                                style: AppTheme.manrope(600, color: AppColors.grey),
-                              )
-                            : null,
+          child: Column(
+            children: [
+              // Красная полоса под строкой состояния: белые часы и значки
+              // всегда на красном, а список прокручивается ниже неё.
+              Container(
+                height: MediaQuery.paddingOf(context).top,
+                color: AppColors.red,
+              ),
+              // Pull-to-Refresh: потянуть экран вниз - перезагрузить данные.
+              // AlwaysScrollableScrollPhysics нужен, чтобы жест работал и на коротком списке.
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => context.read<InternshipProvider>().load(),
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildHeader(context, isDark),
+                            if (isSuccess) ...[
+                              const SectionHeader(title: 'Категории'),
+                              _buildCategories(context, provider),
+                              const SectionHeader(title: 'Популярные'),
+                              _buildCarousel(provider),
+                            ],
+                            const SizedBox(height: 16),
+                            _buildFormatChips(context, provider),
+                            SectionHeader(
+                              title: 'Все стажировки',
+                              trailing: isSuccess
+                                  ? Text(
+                                      '${provider.visibleInternships.length}',
+                                      style: AppTheme.manrope(
+                                        600,
+                                        color: AppColors.grey,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ),
                       ),
+                      ..._buildBody(context, provider),
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     ],
                   ),
                 ),
-                ..._buildBody(context, provider),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  // Красный градиентный блок: уходит под строку состояния, снизу скруглён.
+  // Красный градиентный блок под строкой состояния, снизу скруглён.
   Widget _buildHeader(BuildContext context, bool isDark) {
     final textTheme = Theme.of(context).textTheme;
     // watch: приветствие обновится, как только в профиле появится имя.
     final name = context.watch<ProfileProvider>().profile.name;
-    final greeting = name.isEmpty ? 'Привет, студент!' : 'Привет, ${name.split(' ').first}!';
-    final topInset = MediaQuery.paddingOf(context).top;
+    final greeting = name.isEmpty
+        ? 'Привет, студент!'
+        : 'Привет, ${name.split(' ').first}!';
     return Container(
-      padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       decoration: AppTheme.headerDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +190,8 @@ class _HomeScreenState extends State<HomeScreen> {
         itemBuilder: (context, index) => CategoryTile(
           field: fields[index],
           selected: provider.selectedField == fields[index],
-          onTap: () => context.read<InternshipProvider>().setField(fields[index]),
+          onTap: () =>
+              context.read<InternshipProvider>().setField(fields[index]),
         ),
       ),
     );
