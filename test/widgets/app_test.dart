@@ -427,7 +427,11 @@ void main() {
     expect(find.byKey(const Key('login_button')), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
 
-    await logIn(tester, 'daniel', '456'); // пароль от другого аккаунта
+    await logIn(
+      tester,
+      'don4ik@narxoz.kz',
+      '456',
+    ); // пароль от другого аккаунта
     expect(find.text('Неверный логин или пароль'), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
   });
@@ -451,20 +455,21 @@ void main() {
 
     await tester.tap(find.byKey(const Key('profile_button')));
     await tester.pumpAndSettle();
-    expect(find.text('@daniel'), findsOneWidget);
+    // Почта видна в шапке (логин) и в «Контактах».
+    expect(find.text('don4ik@narxoz.kz'), findsNWidgets(2));
     expect(find.byIcon(Icons.rocket_launch), findsOneWidget);
     expect(find.widgetWithText(InputChip, 'Flutter'), findsOneWidget);
 
     // Второй аккаунт: тёмная тема, другая иконка и другие навыки.
     await tester.tap(find.byKey(const Key('logout_button')));
     await tester.pumpAndSettle();
-    await logIn(tester, 'almazbek', '456');
+    await logIn(tester, 'almassbb@narxoz.kz', '456');
     expect(find.text('Привет, Балтабай!'), findsOneWidget);
     expect(Theme.of(home()).brightness, Brightness.dark);
 
     await tester.tap(find.byKey(const Key('profile_button')));
     await tester.pumpAndSettle();
-    expect(find.text('@almazbek'), findsOneWidget);
+    expect(find.text('almassbb@narxoz.kz'), findsNWidgets(2));
     expect(find.byIcon(Icons.palette), findsOneWidget);
     expect(find.widgetWithText(InputChip, 'Figma'), findsOneWidget);
     expect(find.widgetWithText(InputChip, 'Flutter'), findsNothing);
@@ -474,17 +479,17 @@ void main() {
     await pumpApp(tester, okClient(), prefs: {});
     await tester.pumpAndSettle();
 
-    await logIn(tester, 'daniel', '123');
+    await logIn(tester, 'don4ik@narxoz.kz', '123');
     await tester.tap(find.byIcon(Icons.favorite_border).first);
     await tester.pump();
     expect(find.text('1'), findsOneWidget); // значок избранного
 
     await logOut(tester);
-    await logIn(tester, 'almazbek', '456');
+    await logIn(tester, 'almassbb@narxoz.kz', '456');
     expect(find.text('1'), findsNothing); // у второго аккаунта пусто
 
     await logOut(tester);
-    await logIn(tester, 'daniel', '123');
+    await logIn(tester, 'don4ik@narxoz.kz', '123');
     expect(find.text('1'), findsOneWidget); // избранное daniel на месте
   });
 

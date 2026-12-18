@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // Нажатие на демо-аккаунт подставляет логин, остаётся ввести пароль.
   void _pick(Account account) {
     setState(() {
-      _login.text = account.id;
+      _login.text = account.login;
       _password.clear();
       _error = null;
     });
@@ -74,10 +74,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextField(
                         key: const Key('login_field'),
                         controller: _login,
+                        keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         onSubmitted: (_) => _passwordFocus.requestFocus(),
                         decoration: const InputDecoration(
-                          labelText: 'Логин',
+                          labelText: 'Почта',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
@@ -97,9 +98,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             tooltip: _hidePassword
                                 ? 'Показать пароль'
                                 : 'Скрыть пароль',
-                            onPressed: () => setState(
-                              () => _hidePassword = !_hidePassword,
-                            ),
+                            onPressed: () =>
+                                setState(() => _hidePassword = !_hidePassword),
                             icon: Icon(
                               _hidePassword
                                   ? Icons.visibility_outlined
@@ -189,7 +189,7 @@ class _AccountTile extends StatelessWidget {
           child: Icon(account.icon, color: Colors.white),
         ),
         title: Text(account.name, style: AppTheme.manrope(700)),
-        subtitle: Text('Логин: ${account.id}'),
+        subtitle: Text(account.login),
         trailing: const Icon(Icons.chevron_right),
       ),
     );

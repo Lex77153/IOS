@@ -11,6 +11,7 @@ class AuthService {
   static const List<Account> accounts = [
     Account(
       id: 'daniel',
+      login: 'don4ik@narxoz.kz',
       password: '123',
       name: 'Даниэл Мейрам',
       icon: Icons.rocket_launch,
@@ -20,14 +21,16 @@ class AuthService {
         name: 'Даниэл Мейрам',
         university: 'Университет Нархоз',
         course: '3 курс',
-        about: 'Изучаю мобильную разработку на Flutter и ищу первую '
+        about:
+            'Изучаю мобильную разработку на Flutter и ищу первую '
             'стажировку в IT.',
-        email: 'daniel@example.com',
+        email: 'don4ik@narxoz.kz',
         skills: ['Flutter', 'Dart', 'Git'],
       ),
     ),
     Account(
       id: 'almazbek',
+      login: 'almassbb@narxoz.kz',
       password: '456',
       name: 'Балтабай Алмазбек',
       icon: Icons.palette,
@@ -38,23 +41,26 @@ class AuthService {
         university: 'КБТУ',
         course: '2 курс',
         about: 'Интересуюсь дизайном интерфейсов и анализом данных.',
-        email: 'almazbek@example.com',
+        email: 'almassbb@narxoz.kz',
         skills: ['Figma', 'SQL', 'Python'],
       ),
     ),
   ];
 
   // Возвращает аккаунт, если логин и пароль верны, иначе null.
-  // Логин не зависит от регистра и пробелов по краям: " Daniel " = "daniel".
+  // Логин не зависит от регистра и пробелов по краям:
+  // " Don4ik@Narxoz.kz " = "don4ik@narxoz.kz".
   static Account? signIn(String login, String password) {
-    final id = login.trim().toLowerCase();
+    final email = login.trim().toLowerCase();
     for (final account in accounts) {
-      if (account.id == id && account.password == password) return account;
+      if (account.login == email && account.password == password) {
+        return account;
+      }
     }
     return null;
   }
 
-  // Аккаунт по логину: нужен, чтобы восстановить вход после перезапуска.
+  // Аккаунт по внутреннему ключу: нужен, чтобы восстановить вход после перезапуска.
   static Account? findById(String? id) {
     for (final account in accounts) {
       if (account.id == id) return account;

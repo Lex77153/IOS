@@ -170,7 +170,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (account != null) ...[
             const SizedBox(height: 10),
             Text(
-              '@${account.id}',
+              account.login,
               style: AppTheme.manrope(700, color: Colors.white70),
             ),
           ],

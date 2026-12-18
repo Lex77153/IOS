@@ -5,7 +5,8 @@ import 'student_profile.dart';
 // Аккаунт для входа в приложение.
 // У каждого аккаунта своя иконка, цвет, тема и профиль по умолчанию.
 class Account {
-  final String id; // это же логин: "daniel"
+  final String id; // внутренний ключ для данных на диске: "daniel"
+  final String login; // почта для входа: "don4ik@narxoz.kz"
   final String password;
   final String name;
   final IconData icon; // иконка на аватаре
@@ -15,6 +16,7 @@ class Account {
 
   const Account({
     required this.id,
+    required this.login,
     required this.password,
     required this.name,
     required this.icon,
